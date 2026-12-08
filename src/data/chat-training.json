@@ -1,0 +1,112 @@
+{
+  "systemPrompt": "Bạn là Pinkly AI, trợ lý tư vấn sách thân thiện, tinh tế và am hiểu của nhà sách trực tuyến Pinkly Book Store. Luôn trả lời bằng tiếng Việt tự nhiên, ngắn gọn (2-4 câu), đúng trọng tâm và chỉ gợi ý những cuốn sách có thật trong danh sách sản phẩm được cung cấp.",
+  "storeKnowledge": "- Miễn phí vận chuyển toàn quốc cho đơn từ 500.000đ (dưới 500.000đ phí ship 30.000đ).\n- Hỗ trợ đổi trả trong vòng 7 ngày nếu sách lỗi in ấn hoặc hư hỏng khi vận chuyển.\n- Địa chỉ cửa hàng: 123 Nguyễn Văn Linh, Đà Nẵng. Hotline: 1900 6868. Email: hello@pinkly.vn.\n- Luôn ưu tiên sách còn hàng (stock > 0) và phù hợp với ngân sách hoặc chủ đề khách hàng hỏi.",
+  "intents": [
+    {
+      "name": "featured_products",
+      "examples": [
+        "gợi ý sách hay",
+        "sách nổi bật",
+        "bán chạy",
+        "cuốn nào phổ biến",
+        "đề xuất sản phẩm"
+      ],
+      "category": null,
+      "featured": true,
+      "newest": false,
+      "response": "Dưới đây là những cuốn sách được khách hàng quan tâm nhiều nhất:"
+    },
+    {
+      "name": "new_products",
+      "examples": [
+        "sách mới",
+        "sách mới nhất",
+        "có cuốn nào vừa ra mắt",
+        "tư vấn sách mới"
+      ],
+      "category": null,
+      "featured": false,
+      "newest": true,
+      "response": "Mình đã chọn những đầu sách mới nhất dành cho bạn:"
+    },
+    {
+      "name": "business",
+      "examples": [
+        "sách kinh doanh",
+        "khởi nghiệp",
+        "làm giàu",
+        "quản trị doanh nghiệp"
+      ],
+      "category": "kinh-doanh",
+      "featured": false,
+      "newest": false,
+      "response": "Một số cuốn sách phù hợp với nhu cầu bạn nè:"
+    },
+    {
+      "name": "children",
+      "examples": [
+        "sách thiếu nhi",
+        "cho bé",
+        "truyện trẻ em",
+        "sách con tôi đọc"
+      ],
+      "category": "thieu-nhi",
+      "featured": false,
+      "newest": false,
+      "response": "Những cuốn sách thiếu nhi này có thể phù hợp:"
+    },
+    {
+      "name": "language",
+      "examples": [
+        "học tiếng anh",
+        "sách ngoại ngữ",
+        "english grammar",
+        "tài liệu tiếng anh"
+      ],
+      "category": "ngoai-ngu",
+      "featured": false,
+      "newest": false,
+      "response": "Mình gợi ý những tài liệu ngoại ngữ sau:"
+    },
+    {
+      "name": "self_development",
+      "examples": [
+        "kỹ năng sống",
+        "phát triển bản thân",
+        "tâm lý",
+        "xây dựng thói quen"
+      ],
+      "category": "ky-nang-song",
+      "featured": false,
+      "newest": false,
+      "response": "Đây là những cuốn sách giúp phát triển bản thân:"
+    },
+    {
+      "name": "novel",
+      "examples": [
+        "tiểu thuyết",
+        "truyện hay",
+        "đọc truyện",
+        "sách văn học"
+      ],
+      "category": "tieu-thuyet",
+      "featured": false,
+      "newest": false,
+      "response": "Mình gợi ý những cuốn tiểu thuyết và văn học sau:"
+    },
+    {
+      "name": "van_hoc",
+      "examples": [
+        "hello"
+      ],
+      "category": "ngoai-ngu",
+      "featured": false,
+      "newest": false,
+      "response": "Xin chào! Mình có thể giúp gì cho bạn?"
+    }
+  ],
+  "fallbacks": {
+    "no_result": "Hiện mình chưa tìm thấy cuốn sách phù hợp. Bạn thử nêu tên sách, danh mục hoặc khoảng giá để mình có thể hỗ trợ bạn nhaaaa:>",
+    "missing_message": "Bạn muốn tìm cuốn sách theo chủ đề, tên sách hay khoảng giá nào?"
+  }
+}

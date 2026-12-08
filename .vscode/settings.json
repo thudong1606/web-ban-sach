@@ -1,0 +1,13 @@
+{
+  "search.exclude": {
+    "**/node_modules": true
+  },
+  "files.exclude": {
+    "**/node_modules": true
+  },
+  "typescript.tsserver.exclude": [
+    "**/node_modules/**"
+  ],
+  "typescript.validate.enable": false,
+  "javascript.validate.enable": false
+}
