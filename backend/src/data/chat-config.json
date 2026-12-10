@@ -1,0 +1,6 @@
+{
+  "apiKey": "",
+  "model": "gemini-2.5-flash",
+  "temperature": 0.4,
+  "maxRecommendations": 4
+}

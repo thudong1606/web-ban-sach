@@ -27,7 +27,7 @@ export function Login() {
       localStorage.setItem('user', JSON.stringify(r.data.user));
       setUser(r.data.user);
       notify('Đăng nhập thành công');
-      navigate('/account');
+      navigate(r.data.user.role === 'admin' ? '/admin' : r.data.user.role === 'staff' ? '/staff' : '/account');
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể đăng nhập. Vui lòng kiểm tra lại.');
     } finally {
@@ -112,7 +112,7 @@ export function Register() {
   return (
     <div className="auth-wrap">
       <form className="auth-card" onSubmit={submit}>
-        <span className="eyebrow">Gia nhập Pinkly</span>
+        <span className="eyebrow">Gia nhập Thu Dong</span>
         <h1>Tạo tài khoản</h1>
         {error && <div className="account-error">{error}</div>}
         <div className="field">

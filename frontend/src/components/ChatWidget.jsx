@@ -19,7 +19,7 @@ const QUICK_PROMPTS = [
 const INITIAL_MESSAGE = {
   id: 'welcome',
   role: 'ai',
-  text: 'Xin chào, mình là Pinkly AI, trợ lý gợi ý sách thông minh. Bạn muốn tìm cuốn sách theo chủ đề, tên sách hay khoảng giá nào?',
+  text: 'Xin chào, mình là Thu Dong AI, trợ lý gợi ý sách thông minh. Bạn muốn tìm cuốn sách theo chủ đề, tên sách hay khoảng giá nào?',
 };
 
 function localRecommend(text) {
@@ -115,7 +115,7 @@ export default function ChatWidget() {
                 <Sparkles size={18} />
               </div>
               <div>
-                <strong>Pinkly AI</strong>
+                <strong>Thu Dong AI</strong>
                 <span>Gợi ý sách thông minh</span>
               </div>
             </div>

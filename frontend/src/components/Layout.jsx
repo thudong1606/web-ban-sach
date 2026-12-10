@@ -102,7 +102,7 @@ export default function Layout({ children }) {
               <BookOpen />
             </span>
             <span className="brand-text">
-              <strong>Pinkly</strong>
+              <strong>Thu Dong</strong>
               <span>BOOK STORE</span>
             </span>
           </Link>
@@ -155,16 +155,9 @@ export default function Layout({ children }) {
                       <Link to="/account">
                         <Package size={16} /> Đơn hàng của tôi
                       </Link>
-                      {['admin', 'staff'].includes(user.role) && (
-                        <>
-                          <Link to="/admin/products">
-                            <Package size={16} /> Quản lý sản phẩm
-                          </Link>
-                          <Link to="/admin/ai-training">
-                            <Sparkles size={16} /> Training AI
-                          </Link>
-                        </>
-                      )}
+                      {(user.role === 'admin' || user.permissions?.includes('products.read')) && <Link to="/admin/products"><Package size={16} /> Products</Link>}
+                      {(user.role === 'admin' || user.permissions?.includes('ai.manage')) && <Link to="/admin/ai-training"><Sparkles size={16} /> AI training</Link>}
+                      {user.role === 'admin' && <Link to="/admin/users"><Settings size={16} /> Users &amp; permissions</Link>}
                       <button
                         type="button"
                         className="logout-link"
@@ -260,7 +253,7 @@ export default function Layout({ children }) {
                   <BookOpen />
                 </span>
                 <span className="brand-text">
-                  <strong>THU DONG</strong>
+                  <strong>Thu Dong</strong>
                   <span>BOOK STORE</span>
                 </span>
               </Link>
@@ -372,7 +365,7 @@ export default function Layout({ children }) {
           </div>
 
           <div>
-            <h4>Về Pinkly</h4>
+            <h4>Về Thu Dong</h4>
             <Link to="/about">Giới thiệu</Link>
             <Link to="/contact">Liên hệ</Link>
             <Link to="/shop">Tủ sách nổi bật</Link>
@@ -405,7 +398,7 @@ export default function Layout({ children }) {
         </div>
 
         <div className="container footer-bottom">
-          <span>© 2026 TDONG BOOK STORE</span>
+          <span>© 2026 Thu Dong Bookstore</span>
           <span>Visa · Mastercard · COD</span>
         </div>
       </footer>

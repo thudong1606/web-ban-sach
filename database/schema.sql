@@ -99,10 +99,25 @@ CREATE TABLE IF NOT EXISTS orders (
   total DECIMAL(12,2) NOT NULL,
   payment_method ENUM('cod','bank_transfer','card') NOT NULL DEFAULT 'cod',
   status ENUM('pending','confirmed','shipping','completed','cancelled') NOT NULL DEFAULT 'pending',
+  idempotency_key VARCHAR(100) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_orders_user_idempotency (user_id, idempotency_key),
   CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id),
   CONSTRAINT fk_orders_coupon FOREIGN KEY (coupon_id) REFERENCES coupons(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id INT UNSIGNED NOT NULL,
+  from_status ENUM('pending','confirmed','shipping','completed','cancelled') NULL,
+  to_status ENUM('pending','confirmed','shipping','completed','cancelled') NOT NULL,
+  changed_by INT UNSIGNED NULL,
+  note VARCHAR(500),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_order_history_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_order_history_user FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_order_history_order_created (order_id, created_at)
 );
 
 CREATE TABLE IF NOT EXISTS order_items (

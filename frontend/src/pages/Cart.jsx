@@ -2,6 +2,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../components/ProductCard';
+import axios from 'axios';
+import { useState } from 'react';
 
 const FREE_SHIP_THRESHOLD = 500000;
 const FALLBACK_IMAGE =
@@ -10,9 +12,33 @@ const FALLBACK_IMAGE =
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart, subtotal, notify, user } = useStore();
   const navigate = useNavigate();
-  const shipping = subtotal >= FREE_SHIP_THRESHOLD || subtotal === 0 ? 0 : 30000;
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [shipping, setShipping] = useState({ shippingName: user?.name || '', shippingPhone: user?.phone || '', shippingAddress: user?.address || '', note: '', paymentMethod: 'cod', couponCode: '' });
+  const shippingFee = subtotal >= FREE_SHIP_THRESHOLD || subtotal === 0 ? 0 : 30000;
   const remaining = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIP_THRESHOLD) * 100));
+
+  const submitOrder = async (event) => {
+    event.preventDefault();
+    setCheckoutError('');
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const idempotencyKey = window.crypto?.randomUUID?.() || `pinkly-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const { data } = await axios.post('/api/orders', shipping, {
+        headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
+      });
+      notify(`Đặt hàng thành công • #${data.id}`);
+      setCheckoutOpen(false);
+      navigate('/account', { state: { tab: 'orders', orderId: data.id } });
+    } catch (error) {
+      setCheckoutError(error.response?.data?.message || 'Không thể tạo đơn hàng. Vui lòng thử lại.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!cart.length) {
     return (
@@ -118,13 +144,13 @@ export default function Cart() {
           </div>
           <div className="summary-row">
             <span>Vận chuyển</span>
-            <span>{shipping ? formatPrice(shipping) : 'Miễn phí'}</span>
+              <span>{shippingFee ? formatPrice(shippingFee) : 'Miễn phí'}</span>
           </div>
           <hr />
           <div className="summary-row">
             <strong>Tổng cộng</strong>
             <strong style={{ color: 'var(--navy)', fontSize: 20 }}>
-              {formatPrice(subtotal + shipping)}
+              {formatPrice(subtotal + shippingFee)}
             </strong>
           </div>
 
@@ -136,12 +162,27 @@ export default function Cart() {
                 notify('Vui lòng đăng nhập để thanh toán', 'error');
                 navigate('/login');
               } else {
-                notify('Đơn hàng demo đã được xác nhận');
+                setShipping((current) => ({ ...current, shippingName: current.shippingName || user.name || '', shippingPhone: current.shippingPhone || user.phone || '', shippingAddress: current.shippingAddress || user.address || '' }));
+                setCheckoutOpen(true);
               }
             }}
           >
             Tiến hành thanh toán
           </button>
+          {checkoutOpen && (
+            <form className="checkout-form" onSubmit={submitOrder}>
+              <h3>Thông tin giao hàng</h3>
+              {checkoutError && <div className="account-error">{checkoutError}</div>}
+              <div className="field"><label>Người nhận</label><input required value={shipping.shippingName} onChange={(event) => setShipping({ ...shipping, shippingName: event.target.value })} /></div>
+              <div className="field"><label>Số điện thoại</label><input required type="tel" value={shipping.shippingPhone} onChange={(event) => setShipping({ ...shipping, shippingPhone: event.target.value })} /></div>
+              <div className="field"><label>Địa chỉ giao hàng</label><textarea required value={shipping.shippingAddress} onChange={(event) => setShipping({ ...shipping, shippingAddress: event.target.value })} /></div>
+              <div className="field"><label>Mã giảm giá</label><input value={shipping.couponCode} onChange={(event) => setShipping({ ...shipping, couponCode: event.target.value.toUpperCase() })} placeholder="Không bắt buộc" /></div>
+              <div className="field"><label>Phương thức thanh toán</label><select value={shipping.paymentMethod} onChange={(event) => setShipping({ ...shipping, paymentMethod: event.target.value })}><option value="cod">Thanh toán khi nhận hàng</option><option value="bank_transfer">Chuyển khoản (xác nhận thủ công)</option></select></div>
+              <div className="field"><label>Ghi chú</label><textarea value={shipping.note} onChange={(event) => setShipping({ ...shipping, note: event.target.value })} /></div>
+              <div className="checkout-total">Tổng thanh toán: <strong>{formatPrice(subtotal + shippingFee)}</strong><small> Mã giảm giá (nếu có) sẽ được tính tại máy chủ.</small></div>
+              <div className="checkout-actions"><button type="button" className="btn btn-outline" onClick={() => setCheckoutOpen(false)}>Quay lại</button><button className="btn btn-primary" disabled={loading}>{loading ? 'Đang tạo đơn…' : 'Xác nhận đặt hàng'}</button></div>
+            </form>
+          )}
         </aside>
       </div>
     </>

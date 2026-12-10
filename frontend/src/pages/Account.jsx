@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UserRound, Lock, Package, LogOut } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
@@ -16,10 +16,27 @@ export default function Account() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
 
   useEffect(() => {
     setForm({ name: user?.name || '', phone: user?.phone || '', address: user?.address || '' });
   }, [user]);
+
+  useEffect(() => {
+    if (location.state?.tab === 'orders') setTab('orders');
+  }, [location.state]);
+
+  useEffect(() => {
+    if (tab !== 'orders') return;
+    const token = localStorage.getItem('token');
+    setOrdersLoading(true);
+    axios.get('/api/orders/my', { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ data }) => setOrders(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err.response?.data?.message || 'Không thể tải lịch sử đơn hàng'))
+      .finally(() => setOrdersLoading(false));
+  }, [tab]);
 
   if (!user) {
     return (
@@ -201,17 +218,27 @@ export default function Account() {
           )}
           {tab === 'orders' && (
             <>
-              <h3>Đơn hàng gần đây</h3>
-              <div className="order-row">
-                <div>
-                  <strong>#PK-1001</strong>
-                  <div style={{ color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>
-                    02/12/2026
+              <h3>Lịch sử đơn hàng</h3>
+              {ordersLoading ? <p>Đang tải đơn hàng…</p> : orders.length === 0 ? <p>Bạn chưa có đơn hàng nào.</p> : orders.map((order) => (
+                <div className="order-row" key={order.id}>
+                  <div>
+                    <strong>Đơn hàng #{order.id}</strong>
+                    <div style={{ color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>
+                      {new Date(order.created_at).toLocaleString('vi-VN')}
+                    </div>
+                    <div style={{ color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>{order.payment_method === 'cod' ? 'Thanh toán khi nhận hàng' : 'Chuyển khoản'}</div>
                   </div>
+                  <strong>{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.total)}</strong>
+                  <span className="status">{{ pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', shipping: 'Đang giao', completed: 'Đã giao', cancelled: 'Đã hủy' }[order.status] || order.status}</span>
+                  {['pending', 'confirmed'].includes(order.status) && <button className="btn btn-outline btn-sm" type="button" onClick={async () => {
+                    try {
+                      await axios.put(`/api/orders/${order.id}/cancel`, {}, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+                      setOrders((rows) => rows.map((row) => row.id === order.id ? { ...row, status: 'cancelled' } : row));
+                      notify('Đã hủy đơn hàng');
+                    } catch (err) { notify(err.response?.data?.message || 'Không thể hủy đơn hàng', 'error'); }
+                  }}>Hủy đơn</button>}
                 </div>
-                <strong>286.000đ</strong>
-                <span className="status">Đang xử lý</span>
-              </div>
+              ))}
             </>
           )}
         </div>

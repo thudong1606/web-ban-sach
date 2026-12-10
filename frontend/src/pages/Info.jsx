@@ -13,7 +13,7 @@ export function About() {
             <span>/</span>
             <span>Giới thiệu</span>
           </div>
-          <h1>Về Pinkly Book Store</h1>
+          <h1>Về Thu Dong Bookstore</h1>
         </div>
       </div>
 
@@ -21,7 +21,7 @@ export function About() {
         <img
           className="about-hero-img"
           src="https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=1400&q=85"
-          alt="Pinkly bookstore"
+          alt="Thu Dong bookstore"
         />
         <h2
           style={{
@@ -35,7 +35,7 @@ export function About() {
           Một không gian dành cho sự tò mò
         </h2>
         <p style={{ lineHeight: 1.9, color: 'var(--muted)', marginBottom: 18 }}>
-          Pinkly là nhà sách trực tuyến được xây dựng để giúp bạn dễ dàng tìm thấy những cuốn sách
+          Thu Dong là nhà sách trực tuyến được xây dựng để giúp bạn dễ dàng tìm thấy những cuốn sách
           phù hợp. Chúng tôi tuyển chọn nghiêm túc từ văn học, kỹ năng, kinh tế, tâm lý đến sách
           thiếu nhi – với dịch vụ nhanh chóng và trải nghiệm mua sắm tinh tế.
         </p>
@@ -69,7 +69,7 @@ export function Contact() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    notify('Cảm ơn bạn! Pinkly đã nhận được thông điệp.');
+    notify('Cảm ơn bạn! Thu Dong đã nhận được thông điệp.');
     setForm({ name: '', email: '', message: '' });
   };
 
@@ -89,7 +89,7 @@ export function Contact() {
       <div className="container contact-grid">
         <div className="contact-info-card">
           <span className="eyebrow">Hỗ trợ độc giả</span>
-          <h2>Kết nối cùng Pinkly</h2>
+          <h2>Kết nối cùng Thu Dong</h2>
           <p style={{ color: 'var(--muted)', lineHeight: 1.7 }}>
             Bạn cần tìm đầu sách hiếm, đặt số lượng lớn hoặc góp ý dịch vụ? Hãy nhắn cho tụi mình
             nhé!
@@ -173,7 +173,7 @@ export function Contact() {
             <textarea
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder="Bạn cần Pinkly hỗ trợ điều gì?"
+              placeholder="Bạn cần Thu Dong hỗ trợ điều gì?"
               required
             />
           </div>

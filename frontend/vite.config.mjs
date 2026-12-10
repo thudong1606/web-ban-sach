@@ -6,7 +6,7 @@ export default defineConfig({
   root: './frontend',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../src/views',
+    outDir: './dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 600
   },

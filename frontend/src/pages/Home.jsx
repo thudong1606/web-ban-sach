@@ -28,10 +28,10 @@ const HERO_SLIDES = [
       'Những cuốn sách hay, được tuyển chọn riêng cho hành trình khám phá, học hỏi và cảm hứng của bạn.',
     image:
       'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1800&q=90',
-    alt: 'Không gian đọc sách Pinkly',
+    alt: 'Không gian đọc sách Thu Dong',
     primaryText: 'Mua ngay',
     primaryTo: '/shop',
-    secondaryText: 'Khám phá Pinkly',
+    secondaryText: 'Khám phá Thu Dong',
     secondaryTo: '/about'
   },
   {
@@ -53,10 +53,10 @@ const HERO_SLIDES = [
     title: 'Sách hay giá dịu',
     highlight: 'giảm đến 30%',
     description:
-      'Miễn phí vận chuyển toàn quốc cho đơn từ 500.000đ cùng nhiều quà tặng bookmark độc quyền từ Pinkly.',
+      'Miễn phí vận chuyển toàn quốc cho đơn từ 500.000đ cùng nhiều quà tặng bookmark độc quyền từ Thu Dong.',
     image:
       'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1800&q=90',
-    alt: 'Ưu đãi sách tại Pinkly',
+    alt: 'Ưu đãi sách tại Thu Dong',
     primaryText: 'Săn ưu đãi ngay',
     primaryTo: '/shop?sort=sale',
     secondaryText: 'Liên hệ tư vấn',
@@ -267,7 +267,7 @@ export default function Home() {
               <span className="eyebrow" style={{ color: '#ffd7e6' }}>
                 Ưu đãi trong tuần
               </span>
-              <h2>Flash Sale Pinkly</h2>
+              <h2>Flash Sale Thu Dong</h2>
             </div>
             <div className="countdown" aria-label="Thời gian còn lại">
               <div className="countdown-box">
@@ -302,7 +302,7 @@ export default function Home() {
             <div className="promo-copy">
               <span>Ưu đãi thành viên</span>
               <h3>Sách hay – Giá tốt</h3>
-              <p>Giảm đến 30% cho thành viên Pinkly trong tháng này.</p>
+              <p>Giảm đến 30% cho thành viên Thu Dong trong tháng này.</p>
               <Link className="btn btn-light" to="/shop?sort=sale">
                 Khám phá ngay
               </Link>
@@ -316,7 +316,7 @@ export default function Home() {
             <div className="promo-copy">
               <span>Cộng đồng đọc</span>
               <h3>Tìm người đồng hành</h3>
-              <p>Tham gia câu lạc bộ sách Pinkly mỗi tuần.</p>
+              <p>Tham gia câu lạc bộ sách Thu Dong mỗi tuần.</p>
               <Link className="btn btn-light" to="/about">
                 Tìm hiểu thêm
               </Link>
