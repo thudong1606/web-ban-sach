@@ -1,4 +1,4 @@
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 
 async function logActivity(userId, action, entityType = null, entityId = null, detail = null) {
   try {

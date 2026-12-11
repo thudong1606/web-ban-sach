@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-const jwtSecret = require('../config/jwtSecret');
 const { HTTP_STATUS, error } = require('./http');
 
 function auth(...allowedRoles) {
@@ -7,7 +6,7 @@ function auth(...allowedRoles) {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) return error(res, HTTP_STATUS.UNAUTHORIZED, 'Vui lòng đăng nhập.', 'UNAUTHENTICATED');
     try {
-      const payload = jwt.verify(header.slice(7), jwtSecret);
+      const payload = jwt.verify(header.slice(7), process.env.JWT_SECRET || 'dev-secret');
       if (payload.is_active === false) return error(res, HTTP_STATUS.FORBIDDEN, 'Tài khoản đã bị khóa.', 'ACCOUNT_LOCKED');
       if (allowedRoles.length && !allowedRoles.includes(payload.role)) {
         return error(res, HTTP_STATUS.FORBIDDEN, 'Bạn không có quyền truy cập chức năng này.', 'FORBIDDEN_ROLE', { requiredRoles: allowedRoles, currentRole: payload.role });

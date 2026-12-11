@@ -1,5 +1,5 @@
 const Cart = require('../models/Cart');
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 
 async function list(req, res, next) {
   try {

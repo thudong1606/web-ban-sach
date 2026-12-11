@@ -1,4 +1,4 @@
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 const Category = require('../models/Category');
 const Coupon = require('../models/Coupon');
 const { logActivity } = require('../utils/activityLogger');

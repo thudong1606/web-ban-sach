@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 
 const trainingPath = path.join(__dirname, '..', 'data', 'chat-training.json');
 const configPath = path.join(__dirname, '..', 'data', 'chat-config.json');

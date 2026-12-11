@@ -1,6 +1,6 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 
 (async () => {
   try {

@@ -55,7 +55,7 @@ app.use('/api', require('./routes'));
 // FRONTEND STATIC FILES
 // ==========================================
 
-const viewsPath = path.resolve(__dirname, '../../public');
+const viewsPath = path.resolve(__dirname, '../../frontend/dist');
 
 app.use(express.static(viewsPath));
 

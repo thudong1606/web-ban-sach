@@ -1,5 +1,5 @@
 const express = require('express');
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 const auth = require('../middleware/auth');
 const aiChat = require('../services/aiChat.service');
 

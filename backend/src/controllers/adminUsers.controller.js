@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 const User = require('../models/User');
 const { logActivity } = require('../utils/activityLogger');
 

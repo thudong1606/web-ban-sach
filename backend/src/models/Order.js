@@ -1,4 +1,4 @@
-const db = require('../config/database');
+const db = require('../config/ket_noi_co_so_du_lieu');
 
 class Order {
   static findCart(userId) { return db.execute('SELECT id FROM carts WHERE user_id=?', [userId]); }
