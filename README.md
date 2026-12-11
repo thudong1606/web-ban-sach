@@ -1,5 +1,14 @@
 # Pinkly Book Store
 
+## Deploy len Vercel
+
+1. Import repository vao Vercel va de `Root Directory` la thu muc goc cua repository.
+2. Tao MySQL database co the ket noi tu Internet, sau do import `database/schema.sql` va chay `npm run setup` voi thong tin database do.
+3. Trong Vercel Project Settings > Environment Variables, them `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET` (chuoi ngau nhien dai) va `JWT_EXPIRES_IN=7d`.
+4. Deploy lai sau khi cap nhat bien moi truong. Kiem tra `https://<domain>/api/health`; can nhan `database: connected` truoc khi dang nhap.
+
+Co the deploy production tu terminal bang `npx vercel --prod` sau khi lien ket thu muc repository voi Vercel bang `npx vercel link`.
+
 Website thương mại điện tử bán sách, xây dựng bằng Node.js, Express.js, MySQL và giao diện HTML/CSS/JavaScript. Dự án sử dụng kiến trúc MVC, JWT Authentication, phân quyền theo vai trò và RESTful API.
 
 ## Công nghệ

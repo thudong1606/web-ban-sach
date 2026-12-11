@@ -1,5 +1,7 @@
 node_modules/
 .env
+public/
+frontend/dist/
 src/data/chat-config.json
 npm-debug.log*
 .DS_Store

@@ -29,7 +29,15 @@ export function Login() {
       notify('Đăng nhập thành công');
       navigate(r.data.user.role === 'admin' ? '/admin' : r.data.user.role === 'staff' ? '/staff' : '/account');
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể đăng nhập. Vui lòng kiểm tra lại.');
+      const status = err.response?.status;
+      const apiMessage = typeof err.response?.data === 'string' ? '' : err.response?.data?.message;
+      setError(apiMessage || (status === 404
+        ? 'Vercel chua route duoc /api/auth/login. Kiem tra Root Directory va deploy lai.'
+        : status === 503 || (status >= 500)
+          ? 'May chu chua ket noi duoc database. Kiem tra DB_HOST/DB_NAME tren Vercel va redeploy.'
+          : !err.response
+            ? 'Khong ket noi duoc API. Kiem tra deployment va thu lai.'
+            : 'Dang nhap that bai. Vui long kiem tra email va mat khau.'));
     } finally {
       setLoading(false);
     }

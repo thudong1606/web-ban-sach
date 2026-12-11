@@ -1,6 +1,7 @@
 
   const bcrypt = require('bcryptjs');
   const jwt = require('jsonwebtoken');
+  const jwtSecret = require('../config/jwtSecret');
   const User = require('../models/User');
   const { HTTP_STATUS, error } = require('../middleware/http');
 
@@ -157,7 +158,7 @@
       const userInfo = { id: user.id, name: user.name, email: user.email, phone: user.phone, address: user.address, role: user.role, is_active: Boolean(user.is_active), account_status: user.account_status || 'active', must_change_password: Boolean(user.must_change_password) };
       const [permissionRows] = await User.permissions(user.id);
       userInfo.permissions = permissionRows.map((row) => row.permission_key);
-      const token = jwt.sign({ id: userInfo.id, role: userInfo.role, is_active: userInfo.is_active }, process.env.JWT_SECRET || 'dev-secret', { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+      const token = jwt.sign({ id: userInfo.id, role: userInfo.role, is_active: userInfo.is_active }, jwtSecret, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
       return res.status(HTTP_STATUS.OK).json({ success: true, message: '??ng nh?p th?nh c?ng.', token, user: userInfo });
     } catch (err) {
       return next(err);
