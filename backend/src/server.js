@@ -5,9 +5,9 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
-const { notFound, errorHandler } = require('./middleware/error');
-const createRateLimit = require('./middleware/rateLimit');
-const requestLogger = require('./middleware/logger');
+const { notFound, errorHandler } = require('./middleware/loi');
+const createRateLimit = require('./middleware/gioi_han_tan_suat');
+const { validateRequestBody } = require('./middleware/kiem_tra_yeu_cau');
 
 const app = express();
 
@@ -16,12 +16,9 @@ const app = express();
 // ==========================================
 
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-if (process.env.HTTP_LOGGING === 'true') {
-    app.use(requestLogger());
-}
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(validateRequestBody);
 
 // ==========================================
 // RATE LIMIT
@@ -30,8 +27,8 @@ if (process.env.HTTP_LOGGING === 'true') {
 app.use(
     '/api/auth',
     createRateLimit({
-        windowMs: 15 * 60 * 1000,
-        max: 10,
+        windowMs: 5 * 60 * 1000,
+        max: 100,
         message: 'Bạn đã đăng nhập hoặc đăng ký quá nhiều lần.'
     })
 );
@@ -49,13 +46,16 @@ app.use(
 // API ROUTES
 // ==========================================
 
+app.get('/api/docs.json', (req, res) => res.json(require('./docs/api-spec')));
+app.get('/api/docs', (req, res) => res.sendFile(path.join(__dirname, 'docs', 'api.html')));
+
 app.use('/api', require('./routes'));
 
 // ==========================================
 // FRONTEND STATIC FILES
 // ==========================================
 
-const viewsPath = path.resolve(__dirname, '../../frontend/dist');
+const viewsPath = path.resolve(__dirname, '../../public');
 
 app.use(express.static(viewsPath));
 

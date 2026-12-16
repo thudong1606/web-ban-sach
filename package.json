@@ -8,8 +8,8 @@
     "dev": "node --watch backend/src/server.js",
     "frontend:dev": "vite --config frontend/vite.config.mjs",
     "build": "vite build --config frontend/vite.config.mjs",
-    "seed": "node backend/src/scripts/seed.js",
-    "setup": "node backend/src/scripts/setup.js"
+    "seed": "node backend/src/scripts/nap_du_lieu_mau.js",
+    "setup": "node backend/src/scripts/khoi_tao_co_so_du_lieu.js"
   },
   "dependencies": {
     "axios": "^1.21.1",

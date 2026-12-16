@@ -1,22 +1,16 @@
 const express = require('express');
-const Category = require('../models/Category');
-const { getPublicContent } = require('../controllers/adminOperations.controller');
+const categoryController = require('../controllers/danh_muc.controller');
 
 const router = express.Router();
 
-router.use('/auth', require('./auth.routes'));
-router.use('/products', require('./product.routes'));
-router.use('/cart', require('./cart.routes'));
-router.use('/orders', require('./order.routes'));
-router.use('/admin', require('./admin.routes'));
-router.use('/staff', require('./staff.routes'));
-router.use('/addresses', require('./address.routes'));
-router.use('/reviews', require('./review.routes'));
-router.use('/chat', require('./chat.routes'));
-router.get('/content', getPublicContent);
-router.get('/categories', async (req, res, next) => {
-  try { const [rows] = await Category.findAll(); res.json(rows); }
-  catch (error) { next(error); }
-});
+router.use('/auth', require('./xac_thuc.routes'));
+router.use('/products', require('./san_pham.routes'));
+router.use('/cart', require('./gio_hang.routes'));
+router.use('/orders', require('./don_hang.routes'));
+router.use('/admin', require('./quan_tri.routes'));
+router.use('/staff', require('./nhan_vien.routes'));
+router.use('/addresses', require('./dia_chi.routes'));
+router.use('/reviews', require('./danh_gia.routes'));
+router.get('/categories', categoryController.list);
 
 module.exports = router;
