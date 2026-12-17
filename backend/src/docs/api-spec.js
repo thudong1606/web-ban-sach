@@ -1,3 +1,4 @@
+
 const endpointRows = [
   ['GET', '/categories', 'Danh sách danh mục sách', 'Công khai', 'Danh mục'],
   ['GET', '/products', 'Danh sách, tìm kiếm và lọc sách', 'Công khai', 'Sách'],
@@ -16,10 +17,12 @@ const endpointRows = [
   ['POST', '/cart', 'Thêm sản phẩm vào giỏ', 'Đã đăng nhập', 'Giỏ hàng', 'productId hoặc product_id, quantity'],
   ['PUT', '/cart/{id}', 'Cập nhật số lượng dòng giỏ hàng', 'Đã đăng nhập', 'Giỏ hàng', 'quantity'],
   ['DELETE', '/cart/{id}', 'Xóa dòng giỏ hàng', 'Đã đăng nhập', 'Giỏ hàng'],
+
   ['GET', '/addresses', 'Danh sách địa chỉ giao hàng của mình', 'Đã đăng nhập', 'Địa chỉ'],
   ['POST', '/addresses', 'Thêm địa chỉ giao hàng', 'Đã đăng nhập', 'Địa chỉ', 'recipient_name, phone, address_line, is_default'],
   ['PUT', '/addresses/{id}', 'Cập nhật địa chỉ giao hàng', 'Đã đăng nhập', 'Địa chỉ', 'recipient_name, phone, address_line, is_default'],
   ['DELETE', '/addresses/{id}', 'Xóa địa chỉ giao hàng', 'Đã đăng nhập', 'Địa chỉ'],
+
   ['POST', '/orders', 'Tạo đơn từ giỏ hàng', 'Đã đăng nhập', 'Đơn hàng', 'shippingName, shippingPhone, shippingAddress, paymentMethod, couponCode, note'],
   ['GET', '/orders/my', 'Lịch sử đơn hàng của mình', 'Đã đăng nhập', 'Đơn hàng'],
   ['GET', '/orders/{id}', 'Chi tiết đơn hàng của mình', 'Đã đăng nhập', 'Đơn hàng'],
@@ -54,15 +57,18 @@ const endpointRows = [
   ['PUT', '/admin/categories/{id}', 'Cập nhật danh mục', 'admin', 'Danh mục', 'name, slug, description, parent_id, sort_order, is_active'],
   ['DELETE', '/admin/categories/{id}', 'Xóa danh mục', 'admin', 'Danh mục'],
   ['PUT', '/admin/categories/{id}/products', 'Gán sách vào danh mục', 'admin', 'Danh mục', 'productIds'],
+
   ['GET', '/admin/orders', 'Tìm và lọc đơn hàng', 'admin', 'Đơn hàng'],
   ['GET', '/admin/orders/{id}', 'Chi tiết đơn quản trị', 'admin', 'Đơn hàng'],
   ['PUT', '/admin/orders/{id}/status', 'Cập nhật trạng thái đơn', 'admin', 'Đơn hàng', 'status, note'],
   ['PUT', '/admin/orders/{id}/assign', 'Phân công nhân viên xử lý đơn', 'admin', 'Đơn hàng', 'staffId'],
   ['PUT', '/admin/orders/{id}/payment', 'Cập nhật thanh toán', 'admin', 'Đơn hàng', 'payment_status, transaction_ref'],
+
   ['GET', '/admin/coupons', 'Danh sách mã giảm giá', 'admin', 'Khuyến mãi'],
   ['POST', '/admin/coupons', 'Tạo mã giảm giá', 'admin', 'Khuyến mãi', 'code, discount_type, discount_value, minimum_order, usage_limit'],
   ['PUT', '/admin/coupons/{id}', 'Cập nhật mã giảm giá', 'admin', 'Khuyến mãi', 'code, discount_type, discount_value, minimum_order, usage_limit'],
   ['DELETE', '/admin/coupons/{id}', 'Xóa mã giảm giá', 'admin', 'Khuyến mãi'],
+
   ['GET', '/admin/reviews', 'Danh sách đánh giá (status, reported)', 'admin', 'Đánh giá'],
   ['PUT', '/admin/reviews/{id}/moderate', 'Kiểm duyệt đánh giá', 'admin', 'Đánh giá', 'status, report_status, moderation_note'],
   ['PUT', '/admin/reviews/{id}/reply', 'Phản hồi đánh giá', 'admin', 'Đánh giá', 'admin_reply'],
@@ -77,13 +83,15 @@ const endpointRows = [
   ['PUT', '/staff/products/{id}', 'Sửa sách theo quyền products.*', 'staff', 'Sách', 'name, brand, category_id, description, price, images'],
   ['GET', '/staff/reviews', 'Danh sách đánh giá theo quyền', 'staff', 'Đánh giá'],
   ['POST', '/staff/reviews/{id}/report', 'Báo cáo đánh giá', 'staff', 'Đánh giá', 'report_reason'],
-  ['PUT', '/staff/reviews/{id}/reply', 'Phản hồi đánh giá (reviews.reply)', 'staff', 'Đánh giá', 'admin_reply'],
+  ['PUT', '/staff/reviews/{id}/reply', 'Phản hồi đánh giá (reviews.reply)', 'staff', 'Đánh giá', 'admin_reply']
 ];
 
 const paths = {};
+
 for (const [method, route, summary, access, tag, bodyFields] of endpointRows) {
   const path = `/api${route}`;
   paths[path] ||= {};
+
   const operation = {
     tags: [tag],
     summary,
@@ -98,29 +106,43 @@ for (const [method, route, summary, access, tag, bodyFields] of endpointRows) {
     },
     'x-access': access
   };
+
   const params = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-  if (params.length) operation.parameters = params.map((name) => ({
-    name,
-    in: 'path',
-    required: true,
-    schema: { type: 'string' }
-  }));
-    operation.parameters = [...(operation.parameters || []), {
-      name: 'query', in: 'query', required: false,
+
+  operation.parameters = [
+    ...params.map((name) => ({
+      name,
+      in: 'path',
+      required: true,
+      schema: { type: 'string' }
+    })),
+    {
+      name: 'query',
+      in: 'query',
+      required: false,
       description: 'Tùy chọn bộ lọc/phân trang; xem mô tả endpoint trong README.',
       schema: { type: 'string' }
-    }];
-  }
-  if (bodyFields) operation.requestBody = {
-    required: true,
-    content: {
-      'application/json': {
-        schema: { type: 'object', additionalProperties: true },
-        example: Object.fromEntries(bodyFields.split(', ').map((field) => [field, '']))
-      }
     }
-  };
-  if (access !== 'Công khai') operation.security = [{ bearerAuth: [] }];
+  ];
+
+  if (bodyFields) {
+    operation.requestBody = {
+      required: true,
+      content: {
+        'application/json': {
+          schema: { type: 'object', additionalProperties: true },
+          example: Object.fromEntries(
+            bodyFields.split(', ').map((field) => [field, ''])
+          )
+        }
+      }
+    };
+  }
+
+  if (access !== 'Công khai') {
+    operation.security = [{ bearerAuth: [] }];
+  }
+
   paths[path][method.toLowerCase()] = operation;
 }
 
@@ -134,7 +156,11 @@ module.exports = {
   servers: [{ url: '/', description: 'Máy chủ hiện tại' }],
   components: {
     securitySchemes: {
-      bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT'
+      }
     }
   },
   paths
