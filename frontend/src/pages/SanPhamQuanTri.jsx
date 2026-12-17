@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Plus, Pencil, Ban, Search, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { Link, Navigate } from 'react-router-dom';
+import { docAnhTuTep } from '../utils/docAnh';
 
 const empty = {
   name: '',
@@ -15,7 +16,6 @@ const empty = {
   original_price: '',
   promo_price: '',
   stock: 0,
-  is_bestseller: false,
   is_active: true,
   attributes: [],
   variants: [],
@@ -101,15 +101,10 @@ export default function AdminProducts() {
         promo_price: form.promo_price === '' ? null : Number(form.promo_price),
         stock: Number(form.stock)
       };
-      let productId = editing;
       if (editing) {
         await axios.put(`/api/products/${editing}`, payload, { headers });
       } else {
-        const response = await axios.post('/api/products', payload, { headers });
-        productId = response.data.id;
-      }
-      if (productId) {
-        await axios.put(`/api/products/${productId}/images`, { images: form.images }, { headers });
+        await axios.post('/api/products', payload, { headers });
       }
       notify(editing ? 'Cập nhật sản phẩm thành công' : 'Thêm sản phẩm thành công');
       closeForm();
@@ -268,34 +263,17 @@ export default function AdminProducts() {
                       />
                     </div>
                     <div className="field">
-                      <label>URL hình ảnh (mỗi dòng 1 link)</label>
-                      <textarea
-                        value={(form.images || [])
-                          .map((image) => (typeof image === 'string' ? image : image.image_url))
-                          .join('\n')}
-                        onChange={(e) =>
-                          setForm({
-                            ...form,
-                            images: e.target.value
-                              .split('\n')
-                              .filter(Boolean)
-                              .map((url, index) => ({ image_url: url, is_primary: index === 0 }))
-                          })
-                        }
-                        placeholder="https://..."
-                      />
+                      <label>Chọn ảnh sản phẩm (tối đa 8 ảnh, mỗi ảnh tối đa 2 MB)</label>
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={async (event) => {
+                        try { setForm({ ...form, images: await docAnhTuTep(event.target.files) }); }
+                        catch (error) { notify(error.message, 'error'); }
+                        event.target.value = '';
+                      }} />
+                      {(form.images || []).length > 0 && <div className="product-image-previews">{form.images.map((image, index) => <img key={`${image}-${index}`} src={typeof image === 'string' ? image : image.image_url} alt={`Ảnh sản phẩm ${index + 1}`} />)}</div>}
                     </div>
                   </div>
 
                   <div className="admin-check-grid inline">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={form.is_bestseller}
-                        onChange={(e) => setForm({ ...form, is_bestseller: e.target.checked })}
-                      />{' '}
-                      Bán chạy
-                    </label>
                     <label>
                       <input
                         type="checkbox"

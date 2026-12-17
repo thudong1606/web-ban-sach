@@ -35,6 +35,17 @@ export function StoreProvider({ children }) {
 
   useEffect(() => localStorage.setItem('pinkly-favorites', JSON.stringify(favorites)), [favorites]);
 
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token || user?.role !== 'customer') return;
+    const headers = { Authorization: `Bearer ${token}` };
+    const savedGuestFavorites = JSON.parse(localStorage.getItem('pinkly-favorites') || '[]');
+    Promise.all(savedGuestFavorites.map((product) => axios.post('/api/favorites', { productId: product.id }, { headers }).catch(() => null)))
+      .then(() => axios.get('/api/favorites', { headers }))
+      .then(({ data }) => setFavorites(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, [user]);
+
   const notify = (message, type = 'success') => {
     setToast({ message, type });
     window.clearTimeout(window.__pinklyToast);
@@ -46,8 +57,8 @@ export function StoreProvider({ children }) {
     const token = localStorage.getItem('token');
     const stock = Number(product.stock ?? 999);
     const current = cart.find((item) => item.id === product.id)?.quantity || 0;
-    if (stock <= 0) { notify('Sản phẩm hiện đã hết hàng', 'error'); return; }
-    if (current + qtyToAdd > stock) { notify('Số lượng đã đạt giới hạn tồn kho', 'error'); return; }
+    if (stock <= 0) { notify('Sản phẩm hiện đã hết hàng', 'error'); return false; }
+    if (current + qtyToAdd > stock) { notify('Số lượng đã đạt giới hạn tồn kho', 'error'); return false; }
 
     if (token) {
       try {
@@ -56,7 +67,7 @@ export function StoreProvider({ children }) {
         setCart((response.data.items || []).map((item) => ({ id: item.product_id, cartItemId: item.id, name: item.name, slug: item.slug, price: Number(item.price), stock: Number(item.stock), quantity: Number(item.quantity), image: item.image_url })));
       } catch (error) {
         notify(error.response?.data?.message || 'Không thể thêm vào giỏ hàng', 'error');
-        return;
+        return false;
       }
     } else {
       setCart((items) => {
@@ -67,6 +78,7 @@ export function StoreProvider({ children }) {
       });
     }
     notify(qtyToAdd > 1 ? `Đã thêm ${qtyToAdd} cuốn sách vào giỏ hàng` : 'Đã thêm sách vào giỏ hàng');
+    return true;
   };
 
   const updateQuantity = async (id, quantity) => {
@@ -94,12 +106,21 @@ export function StoreProvider({ children }) {
     }
   };
 
-  const toggleFavorite = (product) => {
-    setFavorites((items) => {
-      const exists = items.some((item) => item.id === product.id);
-      notify(exists ? 'Đã bỏ khỏi yêu thích' : 'Đã thêm vào yêu thích');
-      return exists ? items.filter((item) => item.id !== product.id) : [...items, product];
-    });
+  const toggleFavorite = async (product) => {
+    const exists = favorites.some((item) => item.id === product.id);
+    const token = localStorage.getItem('token');
+    if (token && user?.role === 'customer') {
+      try {
+        const config = { headers: { Authorization: `Bearer ${token}` } };
+        if (exists) await axios.delete(`/api/favorites/${product.id}`, config);
+        else await axios.post('/api/favorites', { productId: product.id }, config);
+      } catch (error) {
+        notify(error.response?.data?.message || 'Không thể cập nhật sách yêu thích', 'error');
+        return;
+      }
+    }
+    setFavorites((items) => exists ? items.filter((item) => item.id !== product.id) : [...items, product]);
+    notify(exists ? 'Đã bỏ khỏi yêu thích' : 'Đã thêm vào yêu thích');
   };
 
   const logout = () => {

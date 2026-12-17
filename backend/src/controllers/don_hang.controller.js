@@ -53,7 +53,7 @@ async function create(req, res, next) {
       discount = Math.min(discount, subtotal);
     }
 
-    const shippingFee = subtotal >= 500000 ? 0 : 30000;
+    const shippingFee = subtotal >= 300000 ? 0 : 30000;
     const total = subtotal - discount + shippingFee;
     const [created] = await connection.execute(`INSERT INTO orders(user_id,coupon_id,shipping_name,shipping_phone,shipping_address,subtotal,discount_amount,shipping_fee,total,payment_method)
       VALUES(?,?,?,?,?,?,?,?,?,?)`, [req.user.id, couponId, shippingName.trim(), shippingPhone.trim(), shippingAddress.trim(), subtotal, discount, shippingFee, total, paymentMethod]);

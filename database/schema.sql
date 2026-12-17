@@ -1,8 +1,7 @@
-DROP DATABASE IF EXISTS cua_hang_sach;
-CREATE DATABASE cua_hang_sach CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS cua_hang_sach CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE cua_hang_sach;
 
-CREATE TABLE nguoi_dung (
+CREATE TABLE IF NOT EXISTS nguoi_dung (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ten VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
@@ -20,7 +19,7 @@ CREATE TABLE nguoi_dung (
   thoi_gian_cap_nhat TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
-CREATE TABLE phan_quyen_nguoi_dung (
+CREATE TABLE IF NOT EXISTS phan_quyen_nguoi_dung (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NOT NULL,
   ma_quyen VARCHAR(100) NOT NULL,
@@ -29,7 +28,7 @@ CREATE TABLE phan_quyen_nguoi_dung (
   CONSTRAINT fk_quyen_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma) ON DELETE CASCADE
 );
 
-CREATE TABLE nhat_ky_dang_nhap (
+CREATE TABLE IF NOT EXISTS nhat_ky_dang_nhap (
   ma BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NULL,
   email VARCHAR(150) NOT NULL,
@@ -42,7 +41,7 @@ CREATE TABLE nhat_ky_dang_nhap (
   CONSTRAINT fk_nhat_ky_dang_nhap_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE dia_chi (
+CREATE TABLE IF NOT EXISTS dia_chi (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NOT NULL,
   ten_nguoi_nhan VARCHAR(100) NOT NULL,
@@ -54,7 +53,7 @@ CREATE TABLE dia_chi (
   CONSTRAINT fk_dia_chi_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma) ON DELETE CASCADE
 );
 
-CREATE TABLE danh_muc (
+CREATE TABLE IF NOT EXISTS danh_muc (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ten VARCHAR(100) NOT NULL UNIQUE,
   duong_dan VARCHAR(120) NOT NULL UNIQUE,
@@ -67,7 +66,7 @@ CREATE TABLE danh_muc (
   CONSTRAINT fk_danh_muc_cha FOREIGN KEY (ma_danh_muc_cha) REFERENCES danh_muc(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE san_pham (
+CREATE TABLE IF NOT EXISTS san_pham (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_danh_muc INT UNSIGNED NULL,
   ten VARCHAR(180) NOT NULL,
@@ -79,23 +78,14 @@ CREATE TABLE san_pham (
   gia_niem_yet DECIMAL(12,2),
   gia_khuyen_mai DECIMAL(12,2),
   ton_kho INT UNSIGNED NOT NULL DEFAULT 0,
-  ban_chay BOOLEAN NOT NULL DEFAULT FALSE,
+  danh_sach_hinh_anh JSON NULL,
   dang_hoat_dong BOOLEAN NOT NULL DEFAULT TRUE,
   thoi_gian_tao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   thoi_gian_cap_nhat TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_san_pham_danh_muc FOREIGN KEY (ma_danh_muc) REFERENCES danh_muc(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE hinh_anh_san_pham (
-  ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  ma_san_pham INT UNSIGNED NOT NULL,
-  duong_dan_hinh_anh VARCHAR(500) NOT NULL,
-  anh_chinh BOOLEAN NOT NULL DEFAULT FALSE,
-  thu_tu_hien_thi INT UNSIGNED NOT NULL DEFAULT 0,
-  CONSTRAINT fk_hinh_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham(ma) ON DELETE CASCADE
-);
-
-CREATE TABLE gio_hang (
+CREATE TABLE IF NOT EXISTS gio_hang (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NOT NULL UNIQUE,
   thoi_gian_tao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -103,7 +93,7 @@ CREATE TABLE gio_hang (
   CONSTRAINT fk_gio_hang_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma) ON DELETE CASCADE
 );
 
-CREATE TABLE chi_tiet_gio_hang (
+CREATE TABLE IF NOT EXISTS chi_tiet_gio_hang (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_gio_hang INT UNSIGNED NOT NULL,
   ma_san_pham INT UNSIGNED NOT NULL,
@@ -113,7 +103,17 @@ CREATE TABLE chi_tiet_gio_hang (
   CONSTRAINT fk_chi_tiet_gio_hang_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham(ma) ON DELETE CASCADE
 );
 
-CREATE TABLE ma_giam_gia (
+CREATE TABLE IF NOT EXISTS yeu_thich (
+  ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ma_nguoi_dung INT UNSIGNED NOT NULL,
+  ma_san_pham INT UNSIGNED NOT NULL,
+  thoi_gian_tao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_yeu_thich_nguoi_dung_san_pham (ma_nguoi_dung, ma_san_pham),
+  CONSTRAINT fk_yeu_thich_nguoi_dung FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(ma) ON DELETE CASCADE,
+  CONSTRAINT fk_yeu_thich_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham(ma) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS ma_giam_gia (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_khuyen_mai VARCHAR(50) NOT NULL UNIQUE,
   loai_giam_gia ENUM('percent','fixed') NOT NULL,
@@ -130,7 +130,7 @@ CREATE TABLE ma_giam_gia (
   CONSTRAINT fk_ma_giam_gia_danh_muc FOREIGN KEY (ma_danh_muc_ap_dung) REFERENCES danh_muc(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE don_hang (
+CREATE TABLE IF NOT EXISTS don_hang (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NOT NULL,
   ma_khuyen_mai_id INT UNSIGNED NULL,
@@ -150,7 +150,7 @@ CREATE TABLE don_hang (
   CONSTRAINT fk_don_hang_nhan_vien FOREIGN KEY (ma_nhan_vien_phu_trach) REFERENCES nguoi_dung(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE chi_tiet_don_hang (
+CREATE TABLE IF NOT EXISTS chi_tiet_don_hang (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_don_hang INT UNSIGNED NOT NULL,
   ma_san_pham INT UNSIGNED NULL,
@@ -161,7 +161,7 @@ CREATE TABLE chi_tiet_don_hang (
   CONSTRAINT fk_chi_tiet_don_hang_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE lich_su_trang_thai_don (
+CREATE TABLE IF NOT EXISTS lich_su_trang_thai_don (
   ma BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_don_hang INT UNSIGNED NOT NULL,
   trang_thai_truoc ENUM('pending','confirmed','shipping','completed','cancelled') NULL,
@@ -173,7 +173,7 @@ CREATE TABLE lich_su_trang_thai_don (
   CONSTRAINT fk_lich_su_nguoi_dung FOREIGN KEY (nguoi_thay_doi) REFERENCES nguoi_dung(ma) ON DELETE SET NULL
 );
 
-CREATE TABLE thanh_toan (
+CREATE TABLE IF NOT EXISTS thanh_toan (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_don_hang INT UNSIGNED NOT NULL,
   phuong_thuc ENUM('cod','bank_transfer','card') NOT NULL,
@@ -184,7 +184,7 @@ CREATE TABLE thanh_toan (
   CONSTRAINT fk_thanh_toan_don_hang FOREIGN KEY (ma_don_hang) REFERENCES don_hang(ma) ON DELETE CASCADE
 );
 
-CREATE TABLE danh_gia (
+CREATE TABLE IF NOT EXISTS danh_gia (
   ma INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_nguoi_dung INT UNSIGNED NOT NULL,
   ma_san_pham INT UNSIGNED NOT NULL,

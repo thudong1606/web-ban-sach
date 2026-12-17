@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -24,11 +25,17 @@ import { categories } from '../data';
 
 export default function Layout({ children }) {
   const [keyword, setKeyword] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [searchHistory, setSearchHistory] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('thudong-search-history') || '[]').slice(0, 5); } catch { return []; }
+  });
+  const [searchOpen, setSearchOpen] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
   const [categoryMenu, setCategoryMenu] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const accountRef = useRef(null);
   const categoryRef = useRef(null);
+  const searchRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, favorites, user, logout, toast } = useStore();
@@ -48,12 +55,14 @@ export default function Layout({ children }) {
       if (categoryRef.current && !categoryRef.current.contains(event.target)) {
         setCategoryMenu(false);
       }
+      if (searchRef.current && !searchRef.current.contains(event.target)) setSearchOpen(false);
     };
     const handleEsc = (event) => {
       if (event.key === 'Escape') {
         setAccountMenu(false);
         setCategoryMenu(false);
         setMobileMenu(false);
+        setSearchOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -64,9 +73,30 @@ export default function Layout({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    const query = keyword.trim();
+    if (query.length < 2) { setSuggestions([]); return undefined; }
+    const timer = window.setTimeout(() => {
+      axios.get('/api/products', { params: { search: query, limit: 5 } })
+        .then(({ data }) => setSuggestions(Array.isArray(data?.data) ? data.data : []))
+        .catch(() => setSuggestions([]));
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [keyword]);
+
+  const rememberSearch = (value) => {
+    const term = value.trim();
+    if (!term) return;
+    const next = [term, ...searchHistory.filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(0, 5);
+    setSearchHistory(next);
+    localStorage.setItem('thudong-search-history', JSON.stringify(next));
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     const trimmed = keyword.trim();
+    rememberSearch(trimmed);
+    setSearchOpen(false);
     navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
   };
 
@@ -105,16 +135,32 @@ export default function Layout({ children }) {
             </span>
           </Link>
 
-          <form className="search" onSubmit={submitSearch}>
+          <form className="search" onSubmit={submitSearch} ref={searchRef}>
             <input
               value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => { setKeyword(e.target.value); setSearchOpen(true); }}
               placeholder="Tìm tên sách, tác giả, chủ đề..."
               aria-label="Tìm kiếm sách"
             />
             <button type="submit" aria-label="Tìm kiếm">
               <Search size={18} />
             </button>
+            {searchOpen && (suggestions.length > 0 || (!keyword.trim() && searchHistory.length > 0)) && (
+              <div className="search-suggestions" role="listbox" aria-label="Gợi ý tìm kiếm">
+                {keyword.trim() ? suggestions.map((item) => (
+                  <Link key={item.id} to={`/product/${item.slug}`} onClick={() => { rememberSearch(keyword); setSearchOpen(false); }}>
+                    <img src={item.image || item.image_url || ''} alt="" />
+                    <span><strong>{item.name}</strong><small>{new Intl.NumberFormat('vi-VN').format(item.price)} ₫</small></span>
+                  </Link>
+                )) : searchHistory.map((term) => (
+                  <button key={term} type="button" onClick={() => { setKeyword(term); setSearchOpen(false); navigate(`/shop?q=${encodeURIComponent(term)}`); }}>
+                    <Search size={15} /> {term}
+                  </button>
+                ))}
+                {!keyword.trim() && <button className="search-history-clear" type="button" onClick={() => { setSearchHistory([]); localStorage.removeItem('thudong-search-history'); }}>Xóa lịch sử</button>}
+              </div>
+            )}
           </form>
 
           <div className="header-actions">

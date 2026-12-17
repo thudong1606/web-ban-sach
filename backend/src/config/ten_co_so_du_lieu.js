@@ -1,7 +1,7 @@
 const names = {
   // Bảng hiện có trong database/schema.sql
   users: 'nguoi_dung', categories: 'danh_muc', products: 'san_pham',
-  product_images: 'hinh_anh_san_pham', carts: 'gio_hang', cart_items: 'chi_tiet_gio_hang',
+  carts: 'gio_hang', cart_items: 'chi_tiet_gio_hang', favorites: 'yeu_thich',
   coupons: 'ma_giam_gia', orders: 'don_hang', order_items: 'chi_tiet_don_hang',
   order_status_history: 'lich_su_trang_thai_don', payments: 'thanh_toan',
   reviews: 'danh_gia', addresses: 'dia_chi', user_permissions: 'phan_quyen_nguoi_dung',
@@ -13,7 +13,7 @@ const names = {
   created_at: 'thoi_gian_tao', updated_at: 'thoi_gian_cap_nhat', user_id: 'ma_nguoi_dung',
   category_id: 'ma_danh_muc', product_id: 'ma_san_pham', slug: 'duong_dan', sku: 'ma_sku',
   brand: 'thuong_hieu', description: 'mo_ta', price: 'gia_ban', original_price: 'gia_niem_yet',
-  promo_price: 'gia_khuyen_mai', stock: 'ton_kho', is_bestseller: 'ban_chay',
+  promo_price: 'gia_khuyen_mai', stock: 'ton_kho', image_list: 'danh_sach_hinh_anh',
   image_url: 'duong_dan_hinh_anh', primary_image: 'hinh_anh_chinh', is_primary: 'anh_chinh',
   parent_id: 'ma_danh_muc_cha', sort_order: 'thu_tu_hien_thi', cart_id: 'ma_gio_hang',
   quantity: 'so_luong', code: 'ma_khuyen_mai', discount_type: 'loai_giam_gia',

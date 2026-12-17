@@ -53,7 +53,7 @@ const HERO_SLIDES = [
     title: 'Sách hay giá dịu',
     highlight: 'giảm đến 30%',
     description:
-      'Miễn phí vận chuyển toàn quốc cho đơn từ 500.000đ cùng nhiều quà tặng bookmark độc quyền từ Thu Dong.',
+      'Miễn phí vận chuyển toàn quốc cho đơn từ 300.000đ cùng nhiều quà tặng bookmark độc quyền từ Thu Dong.',
     image:
       'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1800&q=90',
     alt: 'Ưu đãi sách tại Thu Dong',
@@ -66,6 +66,8 @@ const HERO_SLIDES = [
 
 export default function Home() {
   const [products, setProducts] = useState(fallbackProducts);
+  const [bestSellers, setBestSellers] = useState([]);
+  const [newArrivals, setNewArrivals] = useState([]);
   const [slide, setSlide] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 14 * 60 + 38);
 
@@ -76,6 +78,8 @@ export default function Home() {
         if (res.data?.data?.length) setProducts(res.data.data);
       })
       .catch(() => {});
+    axios.get('/api/products?limit=8&sort=popular').then((res) => setBestSellers(res.data?.data || [])).catch(() => {});
+    axios.get('/api/products?limit=8&sort=new').then((res) => setNewArrivals(res.data?.data || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -170,14 +174,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* <div className="container benefits">
+      <div className="container benefits">
         <div className="benefit">
           <div className="benefit-icon">
             <Truck size={20} />
           </div>
           <div>
             <strong>Miễn phí vận chuyển</strong>
-            <span>Cho đơn từ 500.000đ</span>
+            <span>Cho đơn từ 300.000đ</span>
           </div>
         </div>
         <div className="benefit">
@@ -207,7 +211,7 @@ export default function Home() {
             <span>Quà tặng thành viên</span>
           </div>
         </div>
-      </div> */}
+      </div>
 
       <section className="section">
         <div className="container">
@@ -257,6 +261,20 @@ export default function Home() {
               <ProductCard key={product.id || index} product={product} index={index} />
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head"><div><span className="eyebrow">Độc giả lựa chọn</span><h2>Sách bán chạy</h2></div><Link className="view-all" to="/shop?sort=popular">Xem tất cả <ArrowRight size={16} /></Link></div>
+          <div className="product-grid">{(bestSellers.length ? bestSellers : products).slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div>
+        </div>
+      </section>
+
+      <section className="section section-alt">
+        <div className="container">
+          <div className="section-head"><div><span className="eyebrow">Vừa lên kệ</span><h2>Sách mới về</h2></div><Link className="view-all" to="/shop?sort=new">Xem tất cả <ArrowRight size={16} /></Link></div>
+          <div className="product-grid">{(newArrivals.length ? newArrivals : products).slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div>
         </div>
       </section>
 

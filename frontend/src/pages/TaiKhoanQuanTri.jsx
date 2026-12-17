@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, KeyRound, Lock, Plus, Search, Shield, Unlock, UserPlus } from 'lucide-react';
+import { Eye, KeyRound, Lock, Plus, Search, Shield, Unlock, UserPlus, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { adminGet, adminPatch, adminPost, adminPut, currency, formatDateTime } from '../utils/apiQuanTri';
 
@@ -254,6 +254,7 @@ export default function AdminAccounts() {
       {showCreate && (
         <div className="admin-modal-backdrop">
           <form className="admin-modal" onSubmit={handleCreate}>
+            <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" title="Đóng" onClick={() => { setShowCreate(false); setCreateForm({ name: '', email: '', password: '', phone: '', address: '', role: 'staff', staff_title: 'Nhân viên bán hàng', permissions: [] }); }}><X size={18} /></button>
             <h3><Plus size={16} /> Tạo tài khoản nhân viên / người dùng</h3>
             <div className="admin-form-grid">
               <label>Họ tên *<input required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} /></label>
@@ -298,6 +299,7 @@ export default function AdminAccounts() {
       {editing && (
         <div className="admin-modal-backdrop">
           <form className="admin-modal" onSubmit={handleSaveEdit}>
+            <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" title="Đóng" onClick={() => setEditing(null)}><X size={18} /></button>
             <h3>Chỉnh sửa tài khoản: {editing.email}</h3>
             <div className="admin-form-grid">
               <label>Họ tên *<input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>

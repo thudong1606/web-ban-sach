@@ -1,5 +1,6 @@
 const db = require('../config/ket_noi_co_so_du_lieu');
 const Product = require('../models/SanPham');
+const { saveProductImages, parseProductImages } = require('../services/hinh_anh_san_pham');
 
 const slugify = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
@@ -56,8 +57,7 @@ async function detail(req, res, next) {
   try {
     const [rows] = await Product.findBySlug(req.params.slug);
     if (!rows.length) return res.status(404).json({ message: 'Không tìm thấy sản phẩm.' });
-    const [images] = await Product.findImages(rows[0].id);
-    res.json({ ...rows[0], images });
+    res.json({ ...rows[0], images: parseProductImages(rows[0].image_list) });
   } catch (error) { next(error); }
 }
 async function adminList(req, res, next) {
@@ -70,15 +70,15 @@ async function adminDetail(req, res, next) {
   try {
     const [rows] = await db.execute(`SELECT p.*,c.name category_name,c.slug category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`, [req.params.id]);
     if (!rows.length) return res.status(404).json({ message: 'Không tìm thấy sản phẩm.' });
-    const [images] = await Product.findImages(rows[0].id);
-    res.json({ ...rows[0], images });
+    res.json({ ...rows[0], images: parseProductImages(rows[0].image_list) });
   } catch (error) { next(error); }
 }
 async function create(req, res, next) {
   try {
     const validationError = await validateProduct(req, res, req.body);
     if (validationError) return res.status(400).json({ message: validationError });
-    const payload = { ...req.body, name: String(req.body.name).trim(), sku: String(req.body.sku).trim().toUpperCase(), slug: req.body.slug ? slugify(req.body.slug) : slugify(req.body.name) };
+    const images = await saveProductImages(req.body.imageFiles || req.body.images || []);
+    const payload = { ...req.body, images, name: String(req.body.name).trim(), sku: String(req.body.sku).trim().toUpperCase(), slug: req.body.slug ? slugify(req.body.slug) : slugify(req.body.name) };
     const [result] = await Product.create(payload);
     res.status(201).json({ id: result.insertId, message: 'Thêm sản phẩm thành công.' });
   } catch (error) { next(error); }
@@ -87,7 +87,9 @@ async function update(req, res, next) {
   try {
     const validationError = await validateProduct(req, res, req.body);
     if (validationError) return res.status(400).json({ message: validationError });
-    const payload = { ...req.body, name: String(req.body.name).trim(), sku: String(req.body.sku).trim().toUpperCase(), slug: req.body.slug ? slugify(req.body.slug) : slugify(req.body.name) };
+    const [current] = await db.execute('SELECT image_list FROM products WHERE id=?', [req.params.id]);
+    const images = req.body.imageFiles ? await saveProductImages(req.body.imageFiles) : (Array.isArray(req.body.images) ? await saveProductImages(req.body.images) : parseProductImages(current[0]?.image_list));
+    const payload = { ...req.body, images, name: String(req.body.name).trim(), sku: String(req.body.sku).trim().toUpperCase(), slug: req.body.slug ? slugify(req.body.slug) : slugify(req.body.name) };
     await Product.update(req.params.id, payload);
     res.json({ message: 'Cập nhật sản phẩm thành công.' });
   } catch (error) { next(error); }
@@ -111,14 +113,8 @@ async function saveImages(req, res, next) {
     }
     const [products] = await db.execute('SELECT id FROM products WHERE id=?', [req.params.id]);
     if (!products.length) return res.status(404).json({ success: false, code: 'PRODUCT_NOT_FOUND', message: 'Khong tim thay san pham.' });
-    const normalized = images.map((image) => String(typeof image === 'string' ? image : image.image_url || '').trim());
-    if (normalized.some((url) => !url || url.length > 500)) {
-      return res.status(400).json({ success: false, code: 'INVALID_IMAGE_URL', message: 'Moi URL hinh anh phai co do dai tu 1 den 500 ky tu.' });
-    }
-    await db.execute('DELETE FROM product_images WHERE product_id=?', [req.params.id]);
-    for (let index = 0; index < normalized.length; index += 1) {
-      await db.execute('INSERT INTO product_images(product_id,image_url,is_primary,sort_order) VALUES(?,?,?,?)', [req.params.id, normalized[index], index === 0 ? 1 : 0, index]);
-    }
+    const normalized = await saveProductImages(images.map((image) => typeof image === 'string' ? image : image.image_url || ''));
+    await db.execute('UPDATE products SET image_list=? WHERE id=?', [JSON.stringify(normalized), req.params.id]);
     return res.json({ success: true, message: 'Da cap nhat hinh anh san pham.' });
   } catch (error) { next(error); }
 }

@@ -16,7 +16,7 @@ const app = express();
 // ==========================================
 
 app.use(cors());
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '24mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(validateRequestBody);
 
@@ -56,7 +56,9 @@ app.use('/api', require('./routes'));
 // ==========================================
 
 const viewsPath = path.resolve(__dirname, '../../public');
+const uploadsPath = path.resolve(__dirname, '../uploads');
 
+app.use('/uploads', express.static(uploadsPath));
 app.use(express.static(viewsPath));
 
 app.get('*', (req, res, next) => {

@@ -9,7 +9,7 @@ class Cart {
   }
   static async getItems(cartId) {
     const [rows] = await db.execute(`SELECT ci.id,ci.quantity,p.id product_id,p.name,p.slug,p.price,p.stock,
-      (SELECT image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY is_primary DESC LIMIT 1) image_url
+      JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url
       FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.cart_id=?`, [cartId]);
     return rows;
   }

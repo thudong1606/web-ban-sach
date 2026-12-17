@@ -27,7 +27,7 @@ export function Login() {
       localStorage.setItem('user', JSON.stringify(r.data.user));
       setUser(r.data.user);
       notify('Đăng nhập thành công');
-      navigate(r.data.user.role === 'admin' ? '/admin' : r.data.user.role === 'staff' ? '/staff' : '/account');
+      navigate(r.data.user.role === 'admin' ? '/admin' : r.data.user.role === 'staff' ? '/staff' : '/');
     } catch (err) {
       const status = err.response?.status;
       const apiMessage = typeof err.response?.data === 'string' ? '' : err.response?.data?.message;

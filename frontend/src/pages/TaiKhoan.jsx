@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { UserRound, Lock, Package, LogOut } from 'lucide-react';
+import { UserRound, Lock, Package, LogOut, MapPin, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 
 export default function Account() {
@@ -19,6 +19,9 @@ export default function Account() {
   const location = useLocation();
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [addresses, setAddresses] = useState([]);
+  const [addressForm, setAddressForm] = useState({ recipient_name: '', phone: '', address_line: '', is_default: false });
+  const [editingAddressId, setEditingAddressId] = useState(null);
 
   useEffect(() => {
     setForm({ name: user?.name || '', phone: user?.phone || '', address: user?.address || '' });
@@ -36,6 +39,13 @@ export default function Account() {
       .then(({ data }) => setOrders(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.response?.data?.message || 'Không thể tải lịch sử đơn hàng'))
       .finally(() => setOrdersLoading(false));
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== 'addresses') return;
+    axios.get('/api/addresses', { headers: authHeaders() })
+      .then(({ data }) => setAddresses(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err.response?.data?.message || 'Không thể tải sổ địa chỉ'));
   }, [tab]);
 
   if (!user) {
@@ -140,6 +150,8 @@ export default function Account() {
           >
             <Package size={17} /> Lịch sử đơn hàng
           </button>
+          <button type="button" className={tab === 'addresses' ? 'active' : ''} onClick={() => { setTab('addresses'); setError(''); }}><MapPin size={17} /> Sổ địa chỉ</button>
+          <Link className="account-menu-link" to="/favorites"><UserRound size={17} /> Sách yêu thích</Link>
           <button type="button" className="logout-link" onClick={handleLogout}>
             <LogOut size={17} /> Đăng xuất
           </button>
@@ -240,6 +252,24 @@ export default function Account() {
                 </div>
               ))}
             </>
+          )}
+          {tab === 'addresses' && (
+            <section>
+              <h3>Sổ địa chỉ nhận hàng</h3>
+              {addresses.map((address) => <article className="account-address-card" key={address.id}>
+                <div><strong>{address.recipient_name}</strong> · {address.phone} {address.is_default ? <span className="status">Mặc định</span> : null}<p>{address.address_line}</p></div>
+                <div className="account-address-actions"><button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditingAddressId(address.id); setAddressForm({ recipient_name: address.recipient_name, phone: address.phone, address_line: address.address_line, is_default: Boolean(address.is_default) }); }}>Sửa</button><button type="button" className="btn btn-outline btn-sm" aria-label="Xóa địa chỉ" onClick={async () => { try { await axios.delete(`/api/addresses/${address.id}`, { headers: authHeaders() }); setAddresses((rows) => rows.filter((row) => row.id !== address.id)); notify('Đã xóa địa chỉ'); } catch (err) { setError(err.response?.data?.message || 'Không thể xóa địa chỉ'); } }}><Trash2 size={15} /></button></div>
+              </article>)}
+              {!addresses.length && <p>Bạn chưa lưu địa chỉ nhận hàng nào.</p>}
+              <form className="account-address-form" onSubmit={async (event) => { event.preventDefault(); setError(''); try { if (editingAddressId) { await axios.put(`/api/addresses/${editingAddressId}`, addressForm, { headers: authHeaders() }); } else { await axios.post('/api/addresses', addressForm, { headers: authHeaders() }); } const { data } = await axios.get('/api/addresses', { headers: authHeaders() }); setAddresses(data); setEditingAddressId(null); setAddressForm({ recipient_name: '', phone: '', address_line: '', is_default: false }); notify('Đã lưu địa chỉ'); } catch (err) { setError(err.response?.data?.message || 'Không thể lưu địa chỉ'); } }}>
+                <h4>{editingAddressId ? 'Cập nhật địa chỉ' : 'Thêm địa chỉ mới'}</h4>
+                <div className="field"><label>Người nhận</label><input required value={addressForm.recipient_name} onChange={(event) => setAddressForm({ ...addressForm, recipient_name: event.target.value })} /></div>
+                <div className="field"><label>Số điện thoại</label><input required type="tel" value={addressForm.phone} onChange={(event) => setAddressForm({ ...addressForm, phone: event.target.value })} /></div>
+                <div className="field"><label>Địa chỉ</label><textarea required value={addressForm.address_line} onChange={(event) => setAddressForm({ ...addressForm, address_line: event.target.value })} /></div>
+                <label className="address-default-check"><input type="checkbox" checked={addressForm.is_default} onChange={(event) => setAddressForm({ ...addressForm, is_default: event.target.checked })} /> Đặt làm địa chỉ mặc định</label>
+                <div className="checkout-actions"><button type="submit" className="btn btn-primary"><Plus size={16} /> {editingAddressId ? 'Cập nhật địa chỉ' : 'Thêm địa chỉ'}</button>{editingAddressId && <button type="button" className="btn btn-outline" onClick={() => { setEditingAddressId(null); setAddressForm({ recipient_name: '', phone: '', address_line: '', is_default: false }); }}>Hủy sửa</button>}</div>
+              </form>
+            </section>
           )}
         </div>
       </div>

@@ -5,7 +5,7 @@ import { formatPrice } from '../components/TheSanPham';
 import axios from 'axios';
 import { useState } from 'react';
 
-const FREE_SHIP_THRESHOLD = 500000;
+const FREE_SHIP_THRESHOLD = 300000;
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=300&q=80';
 

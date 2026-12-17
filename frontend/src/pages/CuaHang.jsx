@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
@@ -8,6 +8,11 @@ import { fallbackProducts, categories } from '../data';
 export default function Shop() {
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState(fallbackProducts);
+  const [brands, setBrands] = useState([]);
+  const [brand, setBrand] = useState('');
+  const [inStock, setInStock] = useState(false);
+  const [page, setPage] = useState(Number(params.get('page') || 1));
+  const [pagination, setPagination] = useState({ total: fallbackProducts.length, limit: 12 });
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('');
   const [minPrice, setMinPrice] = useState('');
@@ -23,56 +28,36 @@ export default function Shop() {
   }, [urlSort]);
 
   useEffect(() => {
-    axios
-      .get('/api/products?limit=100')
-      .then((r) => {
-        if (r.data?.data?.length) setProducts(r.data.data);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    axios.get('/api/products/filters').then(({ data }) => setBrands(data.brands || [])).catch(() => {});
   }, []);
 
-  const filtered = useMemo(() => {
-    let rows = [...products];
-    if (keyword) {
-      const q = keyword.toLowerCase();
-      rows = rows.filter((p) =>
-        `${p.name} ${p.brand || ''} ${p.category_name || ''}`.toLowerCase().includes(q)
-      );
-    }
-    if (category) {
-      rows = rows.filter((p) =>
-        (p.category_name || '').toLowerCase().includes(category.toLowerCase())
-      );
-    }
-    if (minPrice !== '') {
-      rows = rows.filter((p) => Number(p.price) >= Number(minPrice));
-    }
-    if (maxPrice !== '') {
-      rows = rows.filter((p) => Number(p.price) <= Number(maxPrice));
-    }
-    if (sort === 'priceAsc') rows.sort((a, b) => a.price - b.price);
-    if (sort === 'priceDesc') rows.sort((a, b) => b.price - a.price);
-    if (sort === 'sale') {
-      rows.sort(
-        (a, b) =>
-          ((b.original_price || b.price) - b.price) -
-          ((a.original_price || a.price) - a.price)
-      );
-    }
-    if (sort === 'new') {
-      rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id);
-    }
-    return rows;
-  }, [products, keyword, category, minPrice, maxPrice, sort]);
+  useEffect(() => {
+    setLoading(true);
+    const categorySlug = categories.find((item) => item.name === category)?.slug || '';
+    axios.get('/api/products', { params: {
+      search: keyword, category: categorySlug, brand, minPrice, maxPrice,
+      inStock, sort: ({ priceAsc: 'price_asc', priceDesc: 'price_desc', new: 'new', sale: 'sale', popular: 'popular' })[sort] || '',
+      page, limit: 12
+    } }).then(({ data }) => {
+      if (Array.isArray(data?.data)) setProducts(data.data);
+      if (data?.pagination) setPagination(data.pagination);
+    }).catch(() => {}).finally(() => setLoading(false));
+  }, [keyword, category, brand, minPrice, maxPrice, inStock, sort, page]);
 
-  const hasFilters = Boolean(category || minPrice || maxPrice || keyword);
+  useEffect(() => { setPage(1); }, [keyword, category, brand, minPrice, maxPrice, inStock, sort]);
+
+  const filtered = products;
+
+  const hasFilters = Boolean(category || brand || minPrice || maxPrice || inStock || keyword);
 
   const resetFilters = () => {
     setCategory('');
     setMinPrice('');
     setMaxPrice('');
+    setBrand('');
+    setInStock(false);
     setSort('');
+    setPage(1);
     setParams({});
   };
 
@@ -124,6 +109,14 @@ export default function Shop() {
             </div>
 
             <div className="filter-group">
+              <strong>Nhà xuất bản / thương hiệu</strong>
+              <select value={brand} onChange={(event) => setBrand(event.target.value)} aria-label="Lọc theo nhà xuất bản">
+                <option value="">Tất cả nhà xuất bản</option>
+                {brands.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </div>
+
+            <div className="filter-group">
               <strong>Khoảng giá (VNĐ)</strong>
               <label>
                 <input
@@ -144,6 +137,9 @@ export default function Shop() {
                 />
               </label>
             </div>
+            <div className="filter-group">
+              <label><input type="checkbox" checked={inStock} onChange={(event) => setInStock(event.target.checked)} /> Chỉ hiện sách còn hàng</label>
+            </div>
           </aside>
 
           <div>
@@ -158,12 +154,13 @@ export default function Shop() {
                   {mobileFilterOpen ? 'Ẩn bộ lọc' : 'Bộ lọc'}
                 </button>
                 <span>
-                  Hiển thị <strong>{filtered.length}</strong> sản phẩm
+                  Hiển thị <strong>{filtered.length}</strong> / {pagination.total} sản phẩm
                 </span>
               </div>
 
               <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sắp xếp">
                 <option value="">Sắp xếp mặc định</option>
+                <option value="popular">Phổ biến, bán chạy</option>
                 <option value="new">Sách mới nhất</option>
                 <option value="priceAsc">Giá tăng dần</option>
                 <option value="priceDesc">Giá giảm dần</option>
@@ -190,6 +187,11 @@ export default function Shop() {
                 </button>
               </div>
             )}
+            {!loading && pagination.total > pagination.limit && <div className="shop-pagination" aria-label="Phân trang">
+              <button type="button" disabled={page <= 1} onClick={() => { const next = page - 1; setPage(next); setParams((current) => { current.set('page', String(next)); return current; }); }}>Trước</button>
+              <span>Trang {page} / {Math.max(1, Math.ceil(pagination.total / pagination.limit))}</span>
+              <button type="button" disabled={page >= Math.ceil(pagination.total / pagination.limit)} onClick={() => { const next = page + 1; setPage(next); setParams((current) => { current.set('page', String(next)); return current; }); }}>Sau</button>
+            </div>}
           </div>
         </div>
       </div>

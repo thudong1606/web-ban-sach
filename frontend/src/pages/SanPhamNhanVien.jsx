@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Eye, Pencil, Plus, Search } from 'lucide-react';
+import { Eye, Pencil, Plus, Search, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { adminGet, adminPost, adminPut, currency, slugify } from '../utils/apiQuanTri';
+import { docAnhTuTep } from '../utils/docAnh';
 
 export default function StaffProducts() {
   const { notify } = useStore();
@@ -17,7 +18,7 @@ export default function StaffProducts() {
   const [detail, setDetail] = useState(null);
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: '', slug: '', sku: '', brand: '', description: '', price: '', promo_price: '', stock: 0, imagesText: '' });
+  const [form, setForm] = useState({ name: '', slug: '', sku: '', brand: '', description: '', price: '', promo_price: '', stock: 0, images: [] });
 
   const load = async () => {
     try {
@@ -45,7 +46,7 @@ export default function StaffProducts() {
         price: item.price,
         promo_price: item.promo_price || '',
         stock: item.stock,
-        imagesText: (item.images || []).map((i) => i.image_url).join('\n')
+        images: item.images || []
       });
     } catch (err) {
       notify(err.response?.data?.message || 'Không tải được chi tiết sản phẩm', 'error');
@@ -55,12 +56,11 @@ export default function StaffProducts() {
   const submit = async (e) => {
     e.preventDefault();
     try {
-      const images = form.imagesText.split('\n').map((s) => s.trim()).filter(Boolean);
       if (creating) {
         await adminPost('/api/staff/products', { ...form, price: Number(form.price), promo_price: form.promo_price || null, stock: Number(form.stock || 0) });
         notify('Đã thêm sản phẩm mới');
       } else {
-        await adminPut(`/api/staff/products/${editing}`, { ...form, images });
+        await adminPut(`/api/staff/products/${editing}`, { ...form, images: form.images });
         notify('Đã cập nhật sản phẩm');
       }
       setEditing(null);
@@ -80,7 +80,7 @@ export default function StaffProducts() {
           <p>Xem danh sách, chi tiết và cập nhật thông tin/giá/hình ảnh theo quyền được Admin cấp (không xóa sản phẩm).</p>
         </div>
         {canCreate && (
-          <button type="button" className="admin-primary-btn" onClick={() => { setCreating(true); setEditing(null); setForm({ name: '', slug: '', sku: '', brand: '', description: '', price: '', promo_price: '', stock: 0, imagesText: '' }); }}>
+          <button type="button" className="admin-primary-btn" onClick={() => { setCreating(true); setEditing(null); setForm({ name: '', slug: '', sku: '', brand: '', description: '', price: '', promo_price: '', stock: 0, images: [] }); }}>
             <Plus size={15} /> Thêm sản phẩm
           </button>
         )}
@@ -122,6 +122,7 @@ export default function StaffProducts() {
             <p><strong>Giá bán:</strong> {currency(detail.price)} · <strong>Giá KM:</strong> {detail.promo_price ? currency(detail.promo_price) : '—'}</p>
             <p><strong>Tồn kho:</strong> {detail.stock}</p>
             <p>{detail.description || 'Không có mô tả.'}</p>
+            {(form.images || []).length > 0 && <div className="product-image-previews">{form.images.map((image, index) => <img key={`${image}-${index}`} src={typeof image === 'string' ? image : image.image_url} alt={`Ảnh sản phẩm ${index + 1}`} />)}</div>}
             <div className="admin-modal-actions"><button type="button" className="admin-primary-btn" onClick={() => setDetail(null)}>Đóng</button></div>
           </div>
         </div>
@@ -130,6 +131,7 @@ export default function StaffProducts() {
       {(creating || editing) && (
         <div className="admin-modal-backdrop">
           <form className="admin-modal" onSubmit={submit}>
+            <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" title="Đóng" onClick={() => { setEditing(null); setCreating(false); }}><X size={18} /></button>
             <h3>{creating ? 'Thêm sản phẩm mới' : 'Cập nhật sản phẩm'}</h3>
             {(creating || canEditInfo) && (
               <>
@@ -146,8 +148,14 @@ export default function StaffProducts() {
                 <label>Giá khuyến mãi<input type="number" value={form.promo_price} onChange={(e) => setForm({ ...form, promo_price: e.target.value })} /></label>
               </div>
             )}
-            {!creating && canEditImages && (
-              <label>URL hình ảnh (mỗi dòng 1 link)<textarea rows={3} value={form.imagesText} onChange={(e) => setForm({ ...form, imagesText: e.target.value })} /></label>
+            {(creating || canEditImages) && (
+              <label>Chọn ảnh sản phẩm (tối đa 8 ảnh, mỗi ảnh tối đa 2 MB)
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={async (event) => {
+                  try { setForm({ ...form, images: await docAnhTuTep(event.target.files) }); }
+                  catch (error) { notify(error.message, 'error'); }
+                  event.target.value = '';
+                }} />
+              </label>
             )}
             <div className="admin-modal-actions">
               <button type="button" onClick={() => { setEditing(null); setCreating(false); }}>Hủy</button>

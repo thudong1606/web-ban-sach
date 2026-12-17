@@ -2,6 +2,7 @@ const db = require('../config/ket_noi_co_so_du_lieu');
 const Order = require('../models/DonHang');
 const Product = require('../models/SanPham');
 const { hasAnyPermission } = require('../middleware/phan_quyen');
+const { saveProductImages, parseProductImages } = require('../services/hinh_anh_san_pham');
 // ==========================================
 // A. DASHBOARD NHÂN VIÊN
 // ==========================================
@@ -82,15 +83,14 @@ async function listProducts(req, res, next) {
     const q = String(req.query.q || '').trim();
     const [rows] = await db.execute(
       `SELECT p.id, p.category_id, c.name AS category_name, p.name, p.slug, p.sku, p.brand,
-        p.description, p.price, p.original_price, p.promo_price, p.stock, p.is_active,
-        (SELECT image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.is_primary DESC, pi.sort_order ASC LIMIT 1) AS primary_image
+        p.description, p.price, p.original_price, p.promo_price, p.stock, p.is_active, p.image_list
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
        ${q ? 'WHERE p.name LIKE ? OR p.sku LIKE ?' : ''}
        ORDER BY p.updated_at DESC`,
       q ? [`%${q}%`, `%${q}%`] : []
     );
-    res.json(rows);
+    res.json(rows.map((row) => ({ ...row, images: parseProductImages(row.image_list), primary_image: parseProductImages(row.image_list)[0] || null })));
   } catch (err) { next(err); }
 }
 
@@ -98,8 +98,7 @@ async function productDetail(req, res, next) {
   try {
     const [rows] = await Product.findById(req.params.id);
     if (!rows.length) return res.status(404).json({ message: 'Không tìm thấy sản phẩm.' });
-    const [images] = await db.execute('SELECT * FROM product_images WHERE product_id=? ORDER BY is_primary DESC, sort_order ASC', [req.params.id]);
-    res.json({ ...rows[0], images });
+    res.json({ ...rows[0], images: parseProductImages(rows[0].image_list) });
   } catch (err) { next(err); }
 }
 
@@ -109,11 +108,13 @@ async function createProduct(req, res, next) {
     if (!name || !slug || !sku || price == null) {
       return res.status(400).json({ message: 'Thiếu tên, slug, SKU hoặc giá sản phẩm.' });
     }
+    const images = await saveProductImages(req.body.imageFiles || req.body.images || []);
     const [result] = await db.execute(
-      `INSERT INTO products (category_id, name, slug, sku, brand, description, price, original_price, promo_price, stock)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [category_id || null, name, slug, sku, brand || null, description || null, Number(price), original_price || null, promo_price || null, Number(stock) || 0]
-    );    res.status(201).json({ id: result.insertId, message: 'Đã thêm sản phẩm mới.' });
+      `INSERT INTO products (category_id, name, slug, sku, brand, description, price, original_price, promo_price, stock, image_list)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [category_id || null, name, slug, sku, brand || null, description || null, Number(price), original_price || null, promo_price || null, Number(stock) || 0, JSON.stringify(images)]
+    );
+    res.status(201).json({ id: result.insertId, message: 'Đã thêm sản phẩm mới.' });
   } catch (err) { next(err); }
 }
 
@@ -143,15 +144,9 @@ async function updateProduct(req, res, next) {
       [nextCategory, nextName, nextBrand, nextDesc, nextPrice, nextOrig, nextPromo, id]
     );
 
-    if (canEditImages && Array.isArray(req.body.images)) {
-      await db.execute('DELETE FROM product_images WHERE product_id=?', [id]);
-      for (let i = 0; i < req.body.images.length; i++) {
-        const img = req.body.images[i];
-        const url = typeof img === 'string' ? img : img.image_url;
-        if (url) {
-          await db.execute('INSERT INTO product_images (product_id, image_url, is_primary, sort_order) VALUES (?, ?, ?, ?)', [id, url, i === 0, i + 1]);
-        }
-      }
+    if (canEditImages && (Array.isArray(req.body.imageFiles) || Array.isArray(req.body.images))) {
+      const images = await saveProductImages(req.body.imageFiles || req.body.images);
+      await db.execute('UPDATE products SET image_list=? WHERE id=?', [JSON.stringify(images), id]);
     }    res.json({ message: 'Đã cập nhật sản phẩm.' });
   } catch (err) { next(err); }
 }

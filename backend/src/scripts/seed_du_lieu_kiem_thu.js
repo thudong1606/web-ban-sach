@@ -46,11 +46,8 @@ async function main() {
     created.danh_muc = categories;
 
     const products = [];
-    for (let i = 1; i <= 15; i++) products.push(await insert('san_pham', ['ma_danh_muc','ten','duong_dan','ma_sku','thuong_hieu','mo_ta','gia_ban','gia_niem_yet','gia_khuyen_mai','ton_kho','ban_chay','dang_hoat_dong'], [categories[i-1], `Sách kiểm thử ${batch}-${i}`, `sach-test-${batch}-${i}`, `TEST-${batch}-${i}`, 'Kiểm thử', 'Sách dùng để kiểm tra liên kết dữ liệu', 50000 + i * 1000, 60000 + i * 1000, null, 20 + i, i % 2 === 0, true]));
+    for (let i = 1; i <= 15; i++) products.push(await insert('san_pham', ['ma_danh_muc','ten','duong_dan','ma_sku','thuong_hieu','mo_ta','gia_ban','gia_niem_yet','gia_khuyen_mai','ton_kho','danh_sach_hinh_anh','dang_hoat_dong'], [categories[i-1], `Sách kiểm thử ${batch}-${i}`, `sach-test-${batch}-${i}`, `TEST-${batch}-${i}`, 'Kiểm thử', 'Sách dùng để kiểm tra liên kết dữ liệu', 50000 + i * 1000, 60000 + i * 1000, null, 20 + i, JSON.stringify([`https://example.test/books/${batch}/${i}.jpg`]), true]));
     created.san_pham = products;
-
-    for (let i = 1; i <= 15; i++) await insert('hinh_anh_san_pham', ['ma_san_pham','duong_dan_hinh_anh','anh_chinh','thu_tu_hien_thi'], [products[i-1], `https://example.test/books/${batch}/${i}.jpg`, true, 1]);
-    created.hinh_anh_san_pham = 15;
 
     const carts = [];
     for (let i = 1; i <= 15; i++) carts.push(await insert('gio_hang', ['ma_nguoi_dung'], [users[i-1]]));
