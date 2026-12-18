@@ -1,6 +1,7 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const mysql = require('mysql2/promise');
+const getTidbSslOptions = require('../config/cau_hinh_tls_tidb');
 
 async function main() {
   const db = await mysql.createConnection({
@@ -8,6 +9,7 @@ async function main() {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
+    ssl: getTidbSslOptions(),
     database: process.env.DB_NAME || 'cua_hang_sach',
     charset: 'utf8mb4'
   });

@@ -1,6 +1,7 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 const { rewriteSql, restoreRows, wrapConnection } = require('./ten_co_so_du_lieu');
+const getTidbSslOptions = require('./cau_hinh_tls_tidb');
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
@@ -8,6 +9,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'cua_hang_sach',
+  ssl: getTidbSslOptions(),
   waitForConnections: true,
   connectionLimit: 10,
   namedPlaceholders: true

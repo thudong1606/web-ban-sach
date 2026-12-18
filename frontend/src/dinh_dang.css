@@ -2674,6 +2674,10 @@ button {
 .address-default-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .address-default-check input { width: 17px; height: 17px; }
 @media (max-width: 700px) { .account-address-card { align-items: flex-start; flex-direction: column; } }
+.product-image-empty, .category-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--muted); background: var(--pink-50); font-size: 12px; }
+.category-placeholder { min-height: 132px; color: var(--navy); }
+.cart-image-empty { display: grid; place-items: center; gap: 4px; width: 74px; height: 94px; border-radius: 8px; color: var(--muted); background: var(--pink-50); }
+.cart-image-empty small { font-size: 9px; }
 
 /* Compact Admin Products Form */
 .admin-products-stack {

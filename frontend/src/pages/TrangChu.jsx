@@ -17,7 +17,7 @@ import {
   Brain
 } from 'lucide-react';
 import ProductCard from '../components/TheSanPham';
-import { fallbackProducts, categories } from '../data';
+import { BookOpen } from 'lucide-react';
 
 const HERO_SLIDES = [
   {
@@ -65,9 +65,10 @@ const HERO_SLIDES = [
 ];
 
 export default function Home() {
-  const [products, setProducts] = useState(fallbackProducts);
+  const [products, setProducts] = useState([]);
   const [bestSellers, setBestSellers] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [slide, setSlide] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 14 * 60 + 38);
 
@@ -75,11 +76,12 @@ export default function Home() {
     axios
       .get('/api/products?limit=8')
       .then((res) => {
-        if (res.data?.data?.length) setProducts(res.data.data);
+        setProducts(Array.isArray(res.data?.data) ? res.data.data : []);
       })
       .catch(() => {});
     axios.get('/api/products?limit=8&sort=popular').then((res) => setBestSellers(res.data?.data || [])).catch(() => {});
     axios.get('/api/products?limit=8&sort=new').then((res) => setNewArrivals(res.data?.data || [])).catch(() => {});
+    axios.get('/api/categories').then(({ data }) => setCategories(Array.isArray(data) ? data : [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -233,7 +235,7 @@ export default function Home() {
                   key={category.slug}
                   to={`/shop?q=${encodeURIComponent(category.name)}`}
                 >
-                  <img src={category.image} alt={category.name} loading="lazy" />
+                  {category.image_url ? <img src={category.image_url} alt={category.name} loading="lazy" /> : <span className="category-placeholder"><BookOpen size={28} /></span>}
                   <div>
                     <strong>{category.name}</strong>
                     <Icon size={18} />
@@ -256,25 +258,25 @@ export default function Home() {
               Xem cửa hàng <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="product-grid">
+          {products.length ? <div className="product-grid">
             {products.slice(0, 8).map((product, index) => (
               <ProductCard key={product.id || index} product={product} index={index} />
             ))}
-          </div>
+          </div> : <p className="empty-inline">Chưa có sách trong cửa hàng.</p>}
         </div>
       </section>
 
       <section className="section">
         <div className="container">
           <div className="section-head"><div><span className="eyebrow">Độc giả lựa chọn</span><h2>Sách bán chạy</h2></div><Link className="view-all" to="/shop?sort=popular">Xem tất cả <ArrowRight size={16} /></Link></div>
-          <div className="product-grid">{(bestSellers.length ? bestSellers : products).slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div>
+          {bestSellers.length ? <div className="product-grid">{bestSellers.slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div> : <p className="empty-inline">Chưa có dữ liệu sách bán chạy.</p>}
         </div>
       </section>
 
       <section className="section section-alt">
         <div className="container">
           <div className="section-head"><div><span className="eyebrow">Vừa lên kệ</span><h2>Sách mới về</h2></div><Link className="view-all" to="/shop?sort=new">Xem tất cả <ArrowRight size={16} /></Link></div>
-          <div className="product-grid">{(newArrivals.length ? newArrivals : products).slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div>
+          {newArrivals.length ? <div className="product-grid">{newArrivals.slice(0, 4).map((product, index) => <ProductCard key={product.id || index} product={product} index={index} />)}</div> : <p className="empty-inline">Chưa có sách mới.</p>}
         </div>
       </section>
 
@@ -302,11 +304,11 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="product-grid">
+          {flashProducts.length ? <div className="product-grid">
             {flashProducts.map((product, index) => (
               <ProductCard key={product.id || index} product={product} index={index} />
             ))}
-          </div>
+          </div> : <p className="empty-inline">Hiện chưa có sách khuyến mãi.</p>}
         </div>
       </section>
 

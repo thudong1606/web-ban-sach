@@ -21,7 +21,6 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
-import { categories } from '../data';
 
 export default function Layout({ children }) {
   const [keyword, setKeyword] = useState('');
@@ -30,6 +29,7 @@ export default function Layout({ children }) {
     try { return JSON.parse(localStorage.getItem('thudong-search-history') || '[]').slice(0, 5); } catch { return []; }
   });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [categories, setCategories] = useState([]);
   const [accountMenu, setAccountMenu] = useState(false);
   const [categoryMenu, setCategoryMenu] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -83,6 +83,10 @@ export default function Layout({ children }) {
     }, 220);
     return () => window.clearTimeout(timer);
   }, [keyword]);
+
+  useEffect(() => {
+    axios.get('/api/categories').then(({ data }) => setCategories(Array.isArray(data) ? data : [])).catch(() => setCategories([]));
+  }, []);
 
   const rememberSearch = (value) => {
     const term = value.trim();

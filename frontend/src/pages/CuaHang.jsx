@@ -3,16 +3,16 @@ import axios from 'axios';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../components/TheSanPham';
-import { fallbackProducts, categories } from '../data';
 
 export default function Shop() {
   const [params, setParams] = useSearchParams();
-  const [products, setProducts] = useState(fallbackProducts);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [brand, setBrand] = useState('');
   const [inStock, setInStock] = useState(false);
   const [page, setPage] = useState(Number(params.get('page') || 1));
-  const [pagination, setPagination] = useState({ total: fallbackProducts.length, limit: 12 });
+  const [pagination, setPagination] = useState({ total: 0, limit: 12 });
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('');
   const [minPrice, setMinPrice] = useState('');
@@ -29,6 +29,7 @@ export default function Shop() {
 
   useEffect(() => {
     axios.get('/api/products/filters').then(({ data }) => setBrands(data.brands || [])).catch(() => {});
+    axios.get('/api/categories').then(({ data }) => setCategories(Array.isArray(data) ? data : [])).catch(() => {});
   }, []);
 
   useEffect(() => {

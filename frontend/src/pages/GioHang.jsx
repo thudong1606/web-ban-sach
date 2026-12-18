@@ -1,14 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, BookOpen } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { formatPrice } from '../components/TheSanPham';
 import axios from 'axios';
 import { useState } from 'react';
 
 const FREE_SHIP_THRESHOLD = 300000;
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=300&q=80';
-
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart, subtotal, notify, user } = useStore();
   const navigate = useNavigate();
@@ -72,13 +69,7 @@ export default function Cart() {
         <div>
           {cart.map((item) => (
             <div className="cart-item" key={item.id}>
-              <img
-                src={item.image || item.image_url || FALLBACK_IMAGE}
-                alt={item.name}
-                onError={(e) => {
-                  e.currentTarget.src = FALLBACK_IMAGE;
-                }}
-              />
+              {(item.image || item.image_url) ? <img src={item.image || item.image_url} alt={item.name} onError={(e) => e.currentTarget.remove()} /> : <div className="cart-image-empty"><BookOpen size={22} /><small>Chưa có ảnh</small></div>}
               <div>
                 <Link
                   to={`/product/${item.slug}`}

@@ -2,6 +2,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const getTidbSslOptions = require('../config/cau_hinh_tls_tidb');
 
 const schemaPath = path.resolve(__dirname, '../../../database/schema.sql');
 
@@ -16,6 +17,7 @@ async function main() {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
+    ssl: getTidbSslOptions(),
     multipleStatements: true
   });
   try {

@@ -11,13 +11,14 @@ class Product {
     if (maxPrice) { where.push('p.price<=?'); params.push(maxPrice); }
     if (inStock === 'true' || inStock === true) where.push('p.stock>0');
     const order = sort === 'price_desc' ? 'p.price DESC' : sort === 'price_asc' ? 'p.price ASC' : sort === 'popular' ? '(SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.product_id=p.id AND o.status<>\'cancelled\') DESC,p.created_at DESC' : sort === 'sale' ? '(COALESCE(p.original_price,p.price)-p.price) DESC,p.created_at DESC' : 'p.created_at DESC';
-    const limit = Number(filters.limit) > 0 ? Math.min(Number(filters.limit), 100) : 10;
-    const page = Number(filters.page) > 0 ? Number(filters.page) : 1;
+    const requestedLimit = Math.floor(Number(filters.limit));
+    const limit = requestedLimit > 0 ? Math.min(requestedLimit, 100) : 10;
+    const requestedPage = Math.floor(Number(filters.page));
+    const page = requestedPage > 0 ? Math.min(requestedPage, 100000) : 1;
     const offset = (page - 1) * limit;
-    params.push(limit, offset);
     return db.execute(`SELECT p.*,JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url,c.name category_name,c.slug category_slug
       FROM products p LEFT JOIN categories c ON c.id=p.category_id
-      WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`, params);
+      WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`, params);
   }
   static findBySlug(slug) {
     return db.execute(`SELECT p.*,c.name category_name,c.slug category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug=? AND p.is_active=TRUE`, [slug]);

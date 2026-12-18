@@ -347,13 +347,7 @@ export default function AdminProducts() {
                   <tr key={product.id}>
                     <td>
                       <div className="admin-product-cell">
-                        <img
-                          src={
-                            product.image_url ||
-                            'https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=180'
-                          }
-                          alt=""
-                        />
+                        {product.image_url && <img src={product.image_url} alt={product.name} onError={(event) => event.currentTarget.remove()} />}
                         <div>
                           <strong>{product.name}</strong>
                           <small>{product.category_name || 'Chưa phân loại'}</small>

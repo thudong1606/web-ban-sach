@@ -3,11 +3,8 @@ import axios from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Heart, ShoppingBag, Minus, Plus, Star, Truck, ShieldCheck, RotateCcw } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
-import { fallbackProducts } from '../data';
 import { formatPrice } from '../components/TheSanPham';
 import ProductCard from '../components/TheSanPham';
-
-const FALLBACK_IMAGE = fallbackProducts[0].image;
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -17,11 +14,15 @@ export default function ProductDetail() {
   const [reviews, setReviews] = useState([]);
   const [related, setRelated] = useState([]);
   const [reviewFilter, setReviewFilter] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const { addToCart, toggleFavorite, favorites } = useStore();
   const navigate = useNavigate();
 
   useEffect(() => {
     setProduct(null);
+    setLoading(true);
+    setNotFound(false);
     setQuantity(1);
     setActiveImage(0);
     axios
@@ -31,12 +32,12 @@ export default function ProductDetail() {
         axios.get(`/api/reviews/product/${r.data.id}`).then(({ data }) => setReviews(Array.isArray(data) ? data : [])).catch(() => setReviews([]));
         axios.get('/api/products', { params: { category: r.data.category_slug, limit: 5 } }).then(({ data }) => setRelated((data.data || []).filter((item) => item.id !== r.data.id).slice(0, 4))).catch(() => setRelated([]));
       })
-      .catch(() =>
-        setProduct(fallbackProducts.find((p) => p.slug === slug) || fallbackProducts[0])
-      );
+      .catch(() => setNotFound(true))
+      .finally(() => setLoading(false));
   }, [slug]);
 
-  if (!product) return <div className="loading">Đang tải chi tiết sản phẩm...</div>;
+  if (loading) return <div className="loading">Đang tải chi tiết sản phẩm...</div>;
+  if (!product) return <div className="empty-state"><div><h1>{notFound ? 'Không tìm thấy sách' : 'Chưa có dữ liệu sách'}</h1><p>Thông tin sách chưa có trong cơ sở dữ liệu.</p><Link className="btn btn-primary" to="/shop">Xem cửa hàng</Link></div></div>;
 
   const liked = favorites.some((i) => i.id === product.id);
   const stock = product.stock == null ? 99 : Number(product.stock);
@@ -49,8 +50,8 @@ export default function ProductDetail() {
   const gallery =
     product.images?.length > 0
       ? product.images.map((item) => item.image_url || item).filter(Boolean)
-      : [product.image || product.image_url || FALLBACK_IMAGE];
-  const currentImage = gallery[activeImage] || FALLBACK_IMAGE;
+      : [product.image || product.image_url].filter(Boolean);
+  const currentImage = gallery[activeImage];
   const averageRating = reviews.length ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length : Number(product.rating || 0);
   const buyNow = async () => {
     if (outOfStock) return;
@@ -75,14 +76,12 @@ export default function ProductDetail() {
 
       <div className="container detail-layout">
         <div className="detail-gallery">
-          <img
+          {currentImage ? <img
             className="detail-image"
             src={currentImage}
             alt={product.name}
-            onError={(e) => {
-              e.currentTarget.src = FALLBACK_IMAGE;
-            }}
-          />
+            onError={(e) => e.currentTarget.remove()}
+          /> : <div className="detail-image detail-image-empty">Chưa có ảnh bìa</div>}
           {gallery.length > 1 && (
             <div className="detail-thumbs">
               {gallery.map((imgUrl, index) => (
@@ -126,8 +125,7 @@ export default function ProductDetail() {
           </div>
 
           <p className="detail-desc">
-            {product.description ||
-              'Một cuốn sách giàu cảm hứng, được tuyển chọn để đồng hành cùng hành trình đọc và phát triển bản thân của bạn.'}
+            {product.description || 'Đang cập nhật nội dung sách.'}
           </p>
 
           <div className="detail-actions">

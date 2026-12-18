@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useStore } from '../context/NguCanhCuaHang';
 
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=700&q=85';
-
 export const formatPrice = (value) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value || 0);
 
@@ -43,31 +40,31 @@ export default function ProductCard({ product, index = 0 }) {
         </button>
 
         <Link to={`/product/${product.slug}`}>
-          <img
-            src={product.image || product.image_url || FALLBACK_IMAGE}
+          {(product.image || product.image_url) ? <img
+            src={product.image || product.image_url}
             alt={product.name}
             loading="lazy"
             onError={(e) => {
-              e.currentTarget.src = FALLBACK_IMAGE;
+              e.currentTarget.remove();
             }}
-          />
+          /> : <span className="product-image-empty">Chưa có ảnh</span>}
         </Link>
       </div>
 
       <div className="product-info">
         <div className="product-category">
-          {product.category_name || product.brand || 'Sách hay'}
+          {product.category_name || product.brand || ''}
         </div>
         <div className="product-name">
           <Link to={`/product/${product.slug}`} title={product.name}>
             {product.name}
           </Link>
         </div>
-        <div className="rating">
+        {product.rating != null && <div className="rating">
           <Star size={14} />
-          <b>{Number(product.rating || 4.8).toFixed(1)}</b>
-          <span>({product.reviews || 64})</span>
-        </div>
+          <b>{Number(product.rating).toFixed(1)}</b>
+          <span>({product.reviews ?? 0})</span>
+        </div>}
         <div className="price-row">
           <div className="price-block">
             <strong>{formatPrice(product.price)}</strong>
