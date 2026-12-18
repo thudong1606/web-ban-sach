@@ -54,6 +54,6 @@ Vercel không tự đọc `.env` trên máy. Trong Vercel, import repo với **R
 | `JWT_SECRET` | Chuỗi bí mật ngẫu nhiên, dài, riêng cho production |
 | `JWT_EXPIRES_IN` | `7d` (tùy chọn) |
 
-Không đưa password hoặc `JWT_SECRET` vào Git. Sau khi lưu biến, deploy lại để Vercel Function nhận cấu hình mới. `vercel.json` chạy `npm run build`; entrypoint Express ở `index.js`, frontend build vào `public/`. TiDB Cloud yêu cầu TLS, ứng dụng tự bật TLS khi `DB_HOST` có đuôi `.tidbcloud.com`.
+Không đưa password hoặc `JWT_SECRET` vào Git. Trước khi push giao diện mới, chạy `npm run build` tại thư mục repo; entrypoint Express ở `index.js`, frontend build vào `public/`. Trong Project Settings để **Output Directory** trống (không đặt `public`) để Vercel tìm thấy entrypoint Express ở repo root. TiDB Cloud yêu cầu TLS, ứng dụng tự bật TLS khi `DB_HOST` có đuôi `.tidbcloud.com`.
 
 Sau deploy, kiểm tra `https://<domain>/api/products?limit=1` phải trả JSON với HTTP 200. Nếu đăng nhập báo lỗi database, kiểm tra runtime logs của deployment và đảm bảo các biến TiDB trên Vercel trỏ đúng cluster/database đã chứa tài khoản quản trị.
