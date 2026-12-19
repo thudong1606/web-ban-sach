@@ -1,4 +1,4 @@
-import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+﻿import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   FolderTree,
@@ -9,12 +9,14 @@ import {
   ShieldCheck,
   ShoppingCart,
   Tag,
-  Users
+  Users,
+  KeyRound
 } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 
 const pageTitle = (pathname) => {
   if (pathname.includes('/admin/accounts')) return 'Tài khoản & Nhân viên';
+  if (pathname.includes('/admin/security')) return 'Bảo mật & Mật khẩu';
   if (pathname.includes('/admin/products')) return 'Quản lý sản phẩm';
   if (pathname.includes('/admin/catalog')) return 'Danh mục';
   if (pathname.includes('/admin/orders')) return 'Quản lý đơn hàng';
@@ -38,7 +40,7 @@ export default function AdminLayout() {
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <span><ShieldCheck size={21} /></span>
-          <div><strong>Pinkly Admin</strong><small>QUẢN TRỊ HỆ THỐNG</small></div>
+          <div><strong>ThuDong Bookstore</strong><small>QUẢN TRỊ HỆ THỐNG</small></div>
         </div>
         <div className="admin-sidebar-label">QUẢN TRỊ CHÍNH</div>
         <nav className="admin-side-nav">
@@ -46,6 +48,7 @@ export default function AdminLayout() {
           {user.role === 'admin' && (
             <NavLink to="/admin/accounts" className={({ isActive }) => `admin-side-link${isActive ? ' active' : ''}`}><Users size={17} /><span>Tài khoản &amp; Nhân viên</span></NavLink>
           )}
+          <NavLink to="/admin/security" className={({ isActive }) => `admin-side-link${isActive ? ' active' : ''}`}><KeyRound size={17} /><span>Đổi mật khẩu</span></NavLink>
           <NavLink to="/admin/products" className={({ isActive }) => `admin-side-link${isActive ? ' active' : ''}`}><Package size={17} /><span>Sản phẩm</span></NavLink>
           <NavLink to="/admin/catalog" className={({ isActive }) => `admin-side-link${isActive ? ' active' : ''}`}><FolderTree size={17} /><span>Danh mục</span></NavLink>
           <NavLink to="/admin/orders" className={({ isActive }) => `admin-side-link${isActive ? ' active' : ''}`}><ShoppingCart size={17} /><span>Đơn hàng</span></NavLink>
@@ -65,7 +68,7 @@ export default function AdminLayout() {
       <main className="admin-main">
         <header className="admin-topbar">
           <strong>{pageTitle(location.pathname)}</strong>
-          <span>Pinkly Book Store · Admin</span>
+          <span>ThuDong Bookstore · Quản trị</span>
         </header>
         <div className="admin-main-content"><Outlet /></div>
       </main>

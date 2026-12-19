@@ -60,11 +60,15 @@ export default function ProductCard({ product, index = 0 }) {
             {product.name}
           </Link>
         </div>
-        {product.rating != null && <div className="rating">
+        <div className="rating">
           <Star size={14} />
-          <b>{Number(product.rating).toFixed(1)}</b>
-          <span>({product.reviews ?? 0})</span>
-        </div>}
+          <b>{Number(product.rating ?? 5).toFixed(1)}</b>
+          <span>({product.review_count ?? product.reviews ?? 0} đánh giá)</span>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b6d7c', marginTop: 2 }}>
+          <span>Đã bán {product.sold_count ?? product.da_ban ?? 0}</span>
+          <span>{outOfStock ? 'Hết hàng' : `Còn ${product.stock ?? product.ton_kho ?? 0}`}</span>
+        </div>
         <div className="price-row">
           <div className="price-block">
             <strong>{formatPrice(product.price)}</strong>

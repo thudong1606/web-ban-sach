@@ -20,6 +20,7 @@ export default function AdminAccounts() {
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState(null);
   const [permModal, setPermModal] = useState(null);
+  const [confirmCreatePassword, setConfirmCreatePassword] = useState('');
 
   const [createForm, setCreateForm] = useState({
     name: '', email: '', password: '', phone: '', address: '', role: 'staff', staff_title: 'Nhân viên bán hàng', permissions: []
@@ -66,11 +67,16 @@ export default function AdminAccounts() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    if (createForm.password !== confirmCreatePassword) {
+      notify('Mật khẩu xác nhận chưa khớp.', 'error');
+      return;
+    }
     try {
       await adminPost('/api/admin/accounts', createForm);
       notify('Đã tạo tài khoản thành công');
       setShowCreate(false);
       setCreateForm({ name: '', email: '', password: '', phone: '', address: '', role: 'staff', staff_title: 'Nhân viên bán hàng', permissions: [] });
+      setConfirmCreatePassword('');
       await Promise.all([loadAccounts(), loadStaff()]);
     } catch (err) {
       notify(err.response?.data?.message || 'Không tạo được tài khoản', 'error');
@@ -144,7 +150,7 @@ export default function AdminAccounts() {
             <button type="button" className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>Tài khoản ({accounts.length})</button>
             <button type="button" className={tab === 'staff' ? 'active' : ''} onClick={() => setTab('staff')}>Nhân viên &amp; Quyền</button>
           </div>
-          <button type="button" className="admin-primary-btn" onClick={() => setShowCreate(true)}><UserPlus size={15} /> Tạo tài khoản nhân viên</button>
+          <button type="button" className="admin-primary-btn" onClick={() => { setConfirmCreatePassword(''); setShowCreate(true); loadStaff(); }}><UserPlus size={15} /> Tạo tài khoản nhân viên</button>
         </div>
       </div>
 
@@ -252,26 +258,21 @@ export default function AdminAccounts() {
       )}
 
       {showCreate && (
-        <div className="admin-modal-backdrop">
-          <form className="admin-modal" onSubmit={handleCreate}>
-            <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" title="Đóng" onClick={() => { setShowCreate(false); setCreateForm({ name: '', email: '', password: '', phone: '', address: '', role: 'staff', staff_title: 'Nhân viên bán hàng', permissions: [] }); }}><X size={18} /></button>
-            <h3><Plus size={16} /> Tạo tài khoản nhân viên / người dùng</h3>
-            <div className="admin-form-grid">
-              <label>Họ tên *<input required value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} /></label>
-              <label>Email *<input type="email" required value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} /></label>
-              <label>Mật khẩu * (tối thiểu 8 ký tự)<input type="password" required minLength={8} value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} /></label>
-              <label>Số điện thoại<input value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} /></label>
-              <label>Vai trò
-                <select value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}>
-                  <option value="staff">Nhân viên</option>
-                  <option value="admin">Quản trị viên</option>
-                  <option value="customer">Khách hàng</option>
-                </select>
-              </label>
-              <label>Chức danh<input value={createForm.staff_title} onChange={(e) => setCreateForm({ ...createForm, staff_title: e.target.value })} /></label>
-            </div>
-            <label>Phân quyền ban đầu</label>
-            <div className="admin-check-grid">
+        <div className="admin-modal-backdrop admin-employee-backdrop">
+          <form className="admin-modal admin-employee-modal" onSubmit={handleCreate}>
+            <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" title="Đóng" onClick={() => { setShowCreate(false); setConfirmCreatePassword(''); setCreateForm({ name: '', email: '', password: '', phone: '', address: '', role: 'staff', staff_title: 'Nhân viên bán hàng', permissions: [] }); }}><X size={18} /></button>
+            <div className="admin-employee-hero"><span><UserPlus size={22} /></span><div><small>THÊM NHÂN SỰ</small><h3>Tạo tài khoản nhân viên</h3><p>Cấp thông tin đăng nhập và quyền truy cập cho nhân viên mới.</p></div></div>
+            <section className="admin-employee-section"><h4>Thông tin cá nhân</h4><div className="admin-form-grid employee-form-grid">
+              <label>Họ và tên *<input autoFocus required maxLength={100} value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} placeholder="Nguyễn Văn An" /></label>
+              <label>Email đăng nhập *<input type="email" required value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} placeholder="nhanvien@example.com" /></label>
+              <label>Số điện thoại<input type="tel" maxLength={20} value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} placeholder="09xx xxx xxx" /></label>
+              <label>Chức danh<select value={createForm.staff_title} onChange={(e) => setCreateForm({ ...createForm, staff_title: e.target.value })}><option>Nhân viên bán hàng</option><option>Nhân viên xử lý đơn hàng</option><option>Nhân viên kho</option><option>Nhân viên chăm sóc khách hàng</option></select></label>
+            </div><div className="employee-role-note"><Shield size={16} /><span>Vai trò tài khoản: <strong>Nhân viên</strong></span></div></section>
+            <section className="admin-employee-section"><h4>Thiết lập đăng nhập</h4><div className="admin-form-grid employee-form-grid">
+              <label>Mật khẩu tạm thời *<input type="password" autoComplete="new-password" required minLength={8} pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" title="Tối thiểu 8 ký tự, gồm chữ và số" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} placeholder="Tối thiểu 8 ký tự, gồm chữ và số" /></label>
+              <label>Xác nhận mật khẩu *<input type="password" autoComplete="new-password" required minLength={8} value={confirmCreatePassword} onChange={(e) => setConfirmCreatePassword(e.target.value)} placeholder="Nhập lại mật khẩu" /></label>
+            </div></section>
+            <section className="admin-employee-section"><div className="employee-permission-heading"><div><h4>Quyền truy cập ban đầu</h4><p>Chỉ cấp các chức năng cần thiết cho công việc.</p></div><span>{createForm.permissions.length} quyền</span></div><div className="admin-check-grid employee-permission-grid">
               {staffData.availablePermissions.map((perm) => (
                 <label key={perm.key}>
                   <input
@@ -287,10 +288,11 @@ export default function AdminAccounts() {
                   {perm.label}
                 </label>
               ))}
-            </div>
+              {!staffData.availablePermissions.length && <p className="admin-muted">Đang tải danh sách quyền…</p>}
+            </div></section>
             <div className="admin-modal-actions">
-              <button type="button" onClick={() => setShowCreate(false)}>Hủy</button>
-              <button type="submit" className="admin-primary-btn">Tạo tài khoản</button>
+              <button type="button" onClick={() => { setShowCreate(false); setConfirmCreatePassword(''); }}>Hủy</button>
+              <button type="submit" className="admin-primary-btn"><UserPlus size={15} /> Tạo nhân viên</button>
             </div>
           </form>
         </div>

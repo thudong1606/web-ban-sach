@@ -14,9 +14,16 @@ export default function ProductDetail() {
   const [reviews, setReviews] = useState([]);
   const [related, setRelated] = useState([]);
   const [reviewFilter, setReviewFilter] = useState(0);
+  const [eligibleOrders, setEligibleOrders] = useState([]);
+  const [reviewOrderId, setReviewOrderId] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [eligibilityChecked, setEligibilityChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const { addToCart, toggleFavorite, favorites } = useStore();
+  const { addToCart, toggleFavorite, favorites, user, notify } = useStore();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -25,16 +32,30 @@ export default function ProductDetail() {
     setNotFound(false);
     setQuantity(1);
     setActiveImage(0);
+    setEligibilityChecked(false);
+    setEligibleOrders([]);
     axios
       .get(`/api/products/${slug}`)
       .then((r) => {
         setProduct(r.data);
         axios.get(`/api/reviews/product/${r.data.id}`).then(({ data }) => setReviews(Array.isArray(data) ? data : [])).catch(() => setReviews([]));
         axios.get('/api/products', { params: { category: r.data.category_slug, limit: 5 } }).then(({ data }) => setRelated((data.data || []).filter((item) => item.id !== r.data.id).slice(0, 4))).catch(() => setRelated([]));
+        if (user?.role === 'customer') {
+          axios.get(`/api/reviews/eligible-orders/${r.data.id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+            .then(({ data }) => {
+              const orders = Array.isArray(data) ? data : [];
+              setEligibleOrders(orders);
+              setReviewOrderId(orders[0]?.id ? String(orders[0].id) : '');
+            })
+            .catch(() => setEligibleOrders([]))
+            .finally(() => setEligibilityChecked(true));
+        } else {
+          setEligibilityChecked(true);
+        }
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, user?.id, user?.role]);
 
   if (loading) return <div className="loading">Đang tải chi tiết sản phẩm...</div>;
   if (!product) return <div className="empty-state"><div><h1>{notFound ? 'Không tìm thấy sách' : 'Chưa có dữ liệu sách'}</h1><p>Thông tin sách chưa có trong cơ sở dữ liệu.</p><Link className="btn btn-primary" to="/shop">Xem cửa hàng</Link></div></div>;
@@ -58,6 +79,38 @@ export default function ProductDetail() {
     const added = await addToCart(product, quantity);
     if (!added) return;
     navigate('/cart');
+  };
+
+  const submitReview = async (event) => {
+    event.preventDefault();
+    setReviewError('');
+    if (!reviewOrderId) {
+      setReviewError('Chọn đơn hàng đã hoàn tất để gửi đánh giá.');
+      return;
+    }
+    setReviewSubmitting(true);
+    try {
+      await axios.post('/api/reviews', {
+        product_id: product.id,
+        order_id: Number(reviewOrderId),
+        rating: reviewRating,
+        comment: reviewComment.trim() || null
+      }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      setReviewComment('');
+      notify('Đã gửi đánh giá sách.');
+      const [{ data: updatedReviews }, { data: updatedOrders }] = await Promise.all([
+        axios.get(`/api/reviews/product/${product.id}`),
+        axios.get(`/api/reviews/eligible-orders/${product.id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      ]);
+      setReviews(Array.isArray(updatedReviews) ? updatedReviews : []);
+      const nextOrders = Array.isArray(updatedOrders) ? updatedOrders : [];
+      setEligibleOrders(nextOrders);
+      setReviewOrderId(nextOrders[0]?.id ? String(nextOrders[0].id) : '');
+    } catch (error) {
+      setReviewError(error.response?.data?.message || 'Không gửi được đánh giá. Vui lòng thử lại.');
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
 
   return (
@@ -123,6 +176,7 @@ export default function ProductDetail() {
           <div className={`detail-stock ${outOfStock ? 'out' : 'in'}`}>
             {outOfStock ? 'Tạm hết hàng' : `Còn hàng (${stock} cuốn)`}
           </div>
+          <div className="detail-sold-count">Đã bán <strong>{Number(product.sold_count || 0)}</strong> cuốn</div>
 
           <p className="detail-desc">
             {product.description || 'Đang cập nhật nội dung sách.'}
@@ -204,6 +258,24 @@ export default function ProductDetail() {
           <div className="product-reviews">
             <div className="section-head"><div><span className="eyebrow">Ý kiến độc giả</span><h2>Đánh giá sách</h2></div><select aria-label="Lọc đánh giá theo số sao" value={reviewFilter} onChange={(event) => setReviewFilter(Number(event.target.value))}><option value="0">Tất cả số sao</option>{[5,4,3,2,1].map((star) => <option key={star} value={star}>{star} sao</option>)}</select></div>
             {reviews.filter((review) => !reviewFilter || Number(review.rating) === reviewFilter).length ? reviews.filter((review) => !reviewFilter || Number(review.rating) === reviewFilter).map((review) => <article className="review-card" key={review.id}><strong>{review.user_name || 'Độc giả'}</strong><span className="review-stars">{'★'.repeat(Number(review.rating))}{'☆'.repeat(5 - Number(review.rating))}</span><p>{review.comment || 'Độc giả đã gửi đánh giá.'}</p><small>{new Date(review.created_at).toLocaleDateString('vi-VN')}</small></article>) : <p className="empty-inline">Chưa có đánh giá phù hợp.</p>}
+            {user?.role === 'customer' ? (
+              <form className="review-submit-card" onSubmit={submitReview}>
+                <div><span className="eyebrow">CHIA SẺ CẢM NHẬN</span><h3>Viết đánh giá của bạn</h3><p>Chỉ khách đã mua và nhận sách mới có thể đánh giá.</p></div>
+                {eligibilityChecked && eligibleOrders.length > 0 ? <>
+                  {eligibleOrders.length > 1 && <label className="review-order-select">Đơn hàng đã hoàn tất
+                    <select value={reviewOrderId} onChange={(event) => setReviewOrderId(event.target.value)}>
+                      {eligibleOrders.map((order) => <option key={order.id} value={order.id}>Đơn #{order.id} · {new Date(order.created_at).toLocaleDateString('vi-VN')}</option>)}
+                    </select>
+                  </label>}
+                  <fieldset className="review-rating-picker"><legend>Chọn số sao *</legend><div>
+                    {[1, 2, 3, 4, 5].map((star) => <button key={star} type="button" className={reviewRating >= star ? 'selected' : ''} aria-pressed={reviewRating === star} aria-label={`${star} sao`} onClick={() => setReviewRating(star)}><span>{star}</span><Star size={19} fill={reviewRating >= star ? 'currentColor' : 'none'} /></button>)}
+                  </div><small>{reviewRating} / 5 sao</small></fieldset>
+                  <label className="review-comment-field">Nhận xét (không bắt buộc)<textarea rows={4} maxLength={5000} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder="Chất lượng sách, nội dung hoặc trải nghiệm của bạn..." /></label>
+                  {reviewError && <p className="review-submit-error" role="alert">{reviewError}</p>}
+                  <button type="submit" className="btn btn-primary" disabled={reviewSubmitting}>{reviewSubmitting ? 'Đang gửi…' : 'Gửi đánh giá'}</button>
+                </> : <p className="review-eligibility-note">{eligibilityChecked ? 'Bạn cần có đơn hàng đã giao thành công chứa cuốn sách này để đánh giá.' : 'Đang kiểm tra đơn hàng của bạn…'}</p>}
+              </form>
+            ) : !user ? <div className="review-login-prompt"><span>Muốn chia sẻ cảm nhận về cuốn sách?</span><Link className="btn btn-outline btn-sm" to="/login">Đăng nhập để đánh giá</Link></div> : null}
           </div>
         </div>
       </section>

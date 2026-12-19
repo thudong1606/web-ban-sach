@@ -28,7 +28,7 @@ app.use(
     '/api/auth',
     createRateLimit({
         windowMs: 5 * 60 * 1000,
-        max: 100,
+        max: 500,
         message: 'Bạn đã đăng nhập hoặc đăng ký quá nhiều lần.'
     })
 );
@@ -37,7 +37,7 @@ app.use(
     '/api',
     createRateLimit({
         windowMs: 60 * 1000,
-        max: 200,
+        max: 2000,
         message: 'Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn.'
     })
 );

@@ -5,6 +5,7 @@ const endpointRows = [
   ['GET', '/products/filters', 'Danh mục và thương hiệu dùng cho bộ lọc', 'Công khai', 'Sách'],
   ['GET', '/products/{slug}', 'Chi tiết sách theo slug', 'Công khai', 'Sách'],
   ['GET', '/reviews/product/{productId}', 'Đánh giá đã duyệt của sách', 'Công khai', 'Đánh giá'],
+  ['GET', '/reviews/eligible-orders/{productId}', 'Đơn đã giao của tôi có thể đánh giá sách', 'customer', 'Đánh giá'],
   ['POST', '/reviews', 'Gửi đánh giá sách đã mua', 'customer', 'Đánh giá', 'product_id, order_id, rating, comment'],
 
   ['POST', '/auth/register', 'Đăng ký tài khoản', 'Công khai', 'Xác thực', 'name, email, password, phone, address'],
@@ -149,7 +150,7 @@ for (const [method, route, summary, access, tag, bodyFields] of endpointRows) {
 module.exports = {
   openapi: '3.0.3',
   info: {
-    title: 'Thu Dong Bookstore API',
+    title: 'ThuDong Bookstore API',
     version: '1.0.0',
     description: 'Tài liệu và công cụ gọi thử API. Endpoint cần đăng nhập dùng JWT Bearer.'
   },

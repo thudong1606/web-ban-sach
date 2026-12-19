@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -44,7 +44,7 @@ export default function StaffLayout() {
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <span><UserCheck size={21} /></span>
-          <div><strong>Pinkly Staff</strong><small>VẬN HÀNH CỬA HÀNG</small></div>
+          <div><strong>ThuDong Bookstore</strong><small>VẬN HÀNH CỬA HÀNG</small></div>
         </div>
         <div className="admin-sidebar-label">NGHIỆP VỤ ĐƯỢC CẤP QUYỀN</div>
         <nav className="admin-side-nav">
@@ -71,7 +71,7 @@ export default function StaffLayout() {
       <main className="admin-main">
         <header className="admin-topbar">
           <strong>{staffTitle(location.pathname)}</strong>
-          <span>Pinkly Book Store · Staff</span>
+          <span>ThuDong Bookstore · Nhân viên</span>
         </header>
         <div className="admin-main-content"><Outlet context={{ permissions: livePerms }} /></div>
       </main>

@@ -8,7 +8,12 @@ class Order {
   static findCoupon(code) {
     return db.execute(`SELECT * FROM coupons WHERE code=? AND is_active=TRUE AND (starts_at IS NULL OR starts_at<=NOW()) AND (expires_at IS NULL OR expires_at>=NOW()) AND (usage_limit IS NULL OR used_count<usage_limit)`, [code]);
   }
-  static findByUser(userId) { return db.execute('SELECT * FROM orders WHERE user_id=? ORDER BY created_at DESC', [userId]); }
+  static findByUser(userId) {
+    return db.execute(`SELECT o.*,
+      (SELECT r.id FROM reviews r WHERE r.order_id=o.id LIMIT 1) review_id,
+      (SELECT r.rating FROM reviews r WHERE r.order_id=o.id LIMIT 1) review_rating
+      FROM orders o WHERE o.user_id=? ORDER BY o.created_at DESC`, [userId]);
+  }
   static findAccessible(orderId, userId, role) {
     return db.execute('SELECT * FROM orders WHERE id=? AND (user_id=? OR ?="admin")', [orderId, userId, role]);
   }

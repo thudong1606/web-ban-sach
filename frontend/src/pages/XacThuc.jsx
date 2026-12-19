@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 
 export function Login() {
@@ -12,6 +12,14 @@ export function Login() {
   const [error, setError] = useState('');
   const { setUser, notify } = useStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event) => { if (event.key === 'Escape') navigate('/', { replace: true }); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', closeOnEscape); };
+  }, [navigate]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -44,10 +52,11 @@ export function Login() {
   };
 
   return (
-    <div className="auth-wrap">
-      <form className="auth-card" onSubmit={submit}>
+    <div className="login-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) navigate('/', { replace: true }); }}>
+      <form className="login-modal-card" onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+        <button type="button" className="login-modal-close" aria-label="Đóng đăng nhập" onClick={() => navigate('/', { replace: true })}><X size={20} /></button>
         <span className="eyebrow">Chào mừng trở lại</span>
-        <h1>Đăng nhập</h1>
+        <h1 id="login-modal-title">Đăng nhập</h1>
         {error && <div className="account-error">{error}</div>}
         <div className="field">
           <label>Email</label>
@@ -56,6 +65,7 @@ export function Login() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@gmail.com"
+            required
           />
         </div>
         <div className="field">
@@ -66,6 +76,7 @@ export function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              required
             />
             <button
               type="button"
@@ -120,7 +131,7 @@ export function Register() {
   return (
     <div className="auth-wrap">
       <form className="auth-card" onSubmit={submit}>
-        <span className="eyebrow">Gia nhập Thu Dong</span>
+        <span className="eyebrow">Gia nhập ThuDong Bookstore</span>
         <h1>Tạo tài khoản</h1>
         {error && <div className="account-error">{error}</div>}
         <div className="field">

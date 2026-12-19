@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FolderTree, Link2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { FolderTree, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { adminDelete, adminGet, adminPost, adminPut, slugify } from '../utils/apiQuanTri';
 
@@ -11,6 +11,7 @@ export default function AdminCatalog() {
 
   const [catForm, setCatForm] = useState({ name: '', slug: '', description: '', parent_id: '', sort_order: 0, is_active: true });
   const [editingCat, setEditingCat] = useState(null);
+  const [categoryFormOpen, setCategoryFormOpen] = useState(false);
 
 
   const [assignCatId, setAssignCatId] = useState('');
@@ -36,6 +37,7 @@ export default function AdminCatalog() {
       else await adminPost('/api/admin/categories', payload);
       notify(editingCat ? 'Đã cập nhật danh mục' : 'Đã thêm danh mục');
       setEditingCat(null);
+      setCategoryFormOpen(false);
       setCatForm({ name: '', slug: '', description: '', parent_id: '', sort_order: 0, is_active: true });
       await load();
     } catch (err) {
@@ -76,16 +78,21 @@ export default function AdminCatalog() {
           <h1>Danh mục</h1>
           <p>Quản lý danh mục và gắn sản phẩm vào danh mục.</p>
         </div>
+        <div className="admin-actions-inline">
         <div className="admin-pill-tabs">
           <button type="button" className={tab === 'categories' ? 'active' : ''} onClick={() => setTab('categories')}>Danh mục ({categories.length})</button>
           <button type="button" className={tab === 'assign' ? 'active' : ''} onClick={() => setTab('assign')}>Gắn sản phẩm</button>
         </div>
+        {tab === 'categories' && <button type="button" className="admin-primary-btn" onClick={() => { setEditingCat(null); setCatForm({ name: '', slug: '', description: '', parent_id: '', sort_order: 0, is_active: true }); setCategoryFormOpen(true); }}><Plus size={15} /> Thêm danh mục</button>}
+        </div>
       </div>
 
       {tab === 'categories' && (
-        <div className="admin-grid-2-sidebar">
-          <form className="admin-panel" onSubmit={submitCategory}>
-            <h3><FolderTree size={16} /> {editingCat ? 'Sửa danh mục' : 'Thêm danh mục'}</h3>
+        <div className="admin-grid-2-sidebar catalog-list-only">
+          {categoryFormOpen && <div className="admin-modal-backdrop admin-form-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCategoryFormOpen(false); setEditingCat(null); } }}>
+          <form className="admin-modal admin-modal-narrow" onSubmit={submitCategory} role="dialog" aria-modal="true" aria-labelledby="category-form-title">
+            <button type="button" className="admin-modal-close" aria-label="Đóng" onClick={() => { setCategoryFormOpen(false); setEditingCat(null); }}><X size={18} /></button>
+            <h3 id="category-form-title"><FolderTree size={18} /> {editingCat ? 'Sửa danh mục' : 'Thêm danh mục'}</h3>
             <label>Tên danh mục *<input required value={catForm.name} onChange={(e) => setCatForm({ ...catForm, name: e.target.value, slug: editingCat ? catForm.slug : slugify(e.target.value) })} /></label>
             <label>Slug *<input required value={catForm.slug} onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })} /></label>
             <label>Danh mục cha
@@ -98,10 +105,11 @@ export default function AdminCatalog() {
             <label>Mô tả<textarea rows={3} value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} /></label>
             <label className="admin-inline-check"><input type="checkbox" checked={catForm.is_active} onChange={(e) => setCatForm({ ...catForm, is_active: e.target.checked })} /> Hiển thị</label>
             <div className="admin-modal-actions">
-              {editingCat && <button type="button" onClick={() => { setEditingCat(null); setCatForm({ name: '', slug: '', description: '', parent_id: '', sort_order: 0, is_active: true }); }}>Hủy</button>}
+              <button type="button" onClick={() => { setEditingCat(null); setCategoryFormOpen(false); setCatForm({ name: '', slug: '', description: '', parent_id: '', sort_order: 0, is_active: true }); }}>Hủy</button>
               <button type="submit" className="admin-primary-btn"><Plus size={14} /> {editingCat ? 'Cập nhật' : 'Thêm danh mục'}</button>
             </div>
           </form>
+          </div>}
 
           <section className="admin-panel">
             <div className="admin-table-wrap">
@@ -117,7 +125,7 @@ export default function AdminCatalog() {
                       <td><span className={`admin-badge ${cat.is_active !== 0 ? 'ok' : 'danger'}`}>{cat.is_active !== 0 ? 'Hiển thị' : 'Ẩn'}</span></td>
                       <td>
                         <div className="admin-row-actions">
-                          <button type="button" onClick={() => { setEditingCat(cat.id); setCatForm({ name: cat.name, slug: cat.slug, description: cat.description || '', parent_id: cat.parent_id || '', sort_order: cat.sort_order || 0, is_active: cat.is_active !== 0 }); }}><Pencil size={14} /></button>
+                          <button type="button" onClick={() => { setEditingCat(cat.id); setCatForm({ name: cat.name, slug: cat.slug, description: cat.description || '', parent_id: cat.parent_id || '', sort_order: cat.sort_order || 0, is_active: cat.is_active !== 0 }); setCategoryFormOpen(true); }}><Pencil size={14} /></button>
                           <button type="button" onClick={() => deleteCategory(cat.id)}><Trash2 size={14} /></button>
                         </div>
                       </td>

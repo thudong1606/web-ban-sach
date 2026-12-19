@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, Tag, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { adminDelete, adminGet, adminPost, adminPut, currency, formatDateTime } from '../utils/apiQuanTri';
 
@@ -26,6 +26,7 @@ export default function AdminPromotions() {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const load = async () => {
     try {
@@ -55,6 +56,7 @@ export default function AdminPromotions() {
       notify(editing ? 'Đã cập nhật chương trình khuyến mãi' : 'Đã tạo mã khuyến mãi');
       setEditing(null);
       setForm(emptyForm);
+      setFormOpen(false);
       await load();
     } catch (err) {
       notify(err.response?.data?.message || 'Không lưu được mã khuyến mãi', 'error');
@@ -82,9 +84,11 @@ export default function AdminPromotions() {
         </div>
       </div>
 
-      <div className="admin-grid-2-sidebar">
-        <form className="admin-panel" onSubmit={submit}>
-          <h3><Tag size={16} /> {editing ? 'Sửa chương trình khuyến mãi' : 'Tạo chương trình / mã giảm giá'}</h3>
+      <div className="admin-grid-2-sidebar promo-list-only">
+        {formOpen && <div className="admin-modal-backdrop admin-form-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setFormOpen(false); setEditing(null); } }}>
+        <form className="admin-modal admin-modal-wide promo-form-modal" onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="promo-form-title">
+          <button type="button" className="admin-modal-close" aria-label="Đóng" onClick={() => { setFormOpen(false); setEditing(null); }}><X size={18} /></button>
+          <div className="admin-modal-heading"><span className="admin-modal-icon"><Tag size={20} /></span><div><span className="admin-eyebrow">ƯU ĐÃI CỬA HÀNG</span><h3 id="promo-form-title">{editing ? 'Sửa chương trình khuyến mãi' : 'Tạo chương trình / mã giảm giá'}</h3></div></div>
           <label>Tên chương trình<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="VD: Tuần lễ sách hay" /></label>
           <label>Mã giảm giá *<input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="VD: SUMMER20" /></label>
           <div className="admin-form-grid">
@@ -110,13 +114,14 @@ export default function AdminPromotions() {
           <label>Điều kiện / Mô tả<textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
           <label className="admin-inline-check"><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Đang kích hoạt</label>
           <div className="admin-modal-actions">
-            {editing && <button type="button" onClick={() => { setEditing(null); setForm(emptyForm); }}>Hủy</button>}
+            <button type="button" onClick={() => { setEditing(null); setForm(emptyForm); setFormOpen(false); }}>Hủy</button>
             <button type="submit" className="admin-primary-btn"><Plus size={14} /> {editing ? 'Cập nhật' : 'Tạo khuyến mãi'}</button>
           </div>
         </form>
+        </div>}
 
         <section className="admin-panel">
-          <h3>Danh sách &amp; Hiệu quả chương trình</h3>
+          <div className="admin-list-head"><h3>Danh sách &amp; Hiệu quả chương trình</h3><button type="button" className="admin-primary-btn" onClick={() => { setEditing(null); setForm(emptyForm); setFormOpen(true); }}><Plus size={15} /> Tạo khuyến mãi</button></div>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th>Mã / Tên</th><th>Mức giảm &amp; Điều kiện</th><th>Thời gian</th><th>Lượt dùng</th><th>Hiệu quả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
@@ -150,6 +155,7 @@ export default function AdminPromotions() {
                             expires_at: toLocalDatetime(c.expires_at),
                             is_active: Boolean(c.is_active)
                           });
+                          setFormOpen(true);
                         }}><Pencil size={14} /></button>
                         <button type="button" onClick={() => remove(c.id)}><Trash2 size={14} /></button>
                       </div>

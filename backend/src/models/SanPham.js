@@ -16,12 +16,15 @@ class Product {
     const requestedPage = Math.floor(Number(filters.page));
     const page = requestedPage > 0 ? Math.min(requestedPage, 100000) : 1;
     const offset = (page - 1) * limit;
-    return db.execute(`SELECT p.*,JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url,c.name category_name,c.slug category_slug
+    return db.execute(`SELECT p.*,JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url,c.name category_name,c.slug category_slug,
+      (SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.product_id=p.id AND o.status<>'cancelled') sold_count
       FROM products p LEFT JOIN categories c ON c.id=p.category_id
       WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`, params);
   }
   static findBySlug(slug) {
-    return db.execute(`SELECT p.*,c.name category_name,c.slug category_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug=? AND p.is_active=TRUE`, [slug]);
+    return db.execute(`SELECT p.*,c.name category_name,c.slug category_slug,
+      (SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.product_id=p.id AND o.status<>'cancelled') sold_count
+      FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.slug=? AND p.is_active=TRUE`, [slug]);
   }
   static findImages(productId) {
     return db.execute('SELECT image_list FROM products WHERE id=?', [productId]);
@@ -54,7 +57,8 @@ class Product {
     return db.execute(`SELECT COUNT(*) AS total FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ${where.join(' AND ')}`, params);
   }
   static findAllAdmin() {
-    return db.execute(`SELECT p.*,JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url,c.name category_name,c.slug category_slug
+    return db.execute(`SELECT p.*,JSON_UNQUOTE(JSON_EXTRACT(p.image_list,'$[0]')) image_url,c.name category_name,c.slug category_slug,
+      (SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.product_id=p.id AND o.status<>'cancelled') sold_count
       FROM products p LEFT JOIN categories c ON c.id=p.category_id
       ORDER BY p.updated_at DESC,p.id DESC`);
   }

@@ -134,7 +134,7 @@ export default function Layout({ children }) {
               <BookOpen />
             </span>
             <span className="brand-text">
-              <strong>Thu Dong</strong>
+              <strong>ThuDong Bookstore</strong>
               <span>BOOK STORE</span>
             </span>
           </Link>
@@ -300,7 +300,7 @@ export default function Layout({ children }) {
                   <BookOpen />
                 </span>
                 <span className="brand-text">
-                  <strong>Thu Dong</strong>
+                  <strong>ThuDong Bookstore</strong>
                   <span>BOOK STORE</span>
                 </span>
               </Link>
@@ -390,7 +390,7 @@ export default function Layout({ children }) {
                 <BookOpen />
               </span>
               <span className="brand-text">
-                <strong>Thu Dong</strong>
+                <strong>ThuDong Bookstore</strong>
                 <span>BOOK STORE</span>
               </span>
             </Link>
@@ -412,7 +412,7 @@ export default function Layout({ children }) {
           </div>
 
           <div>
-            <h4>Về Thu Dong</h4>
+            <h4>Về ThuDong Bookstore</h4>
             <Link to="/about">Giới thiệu</Link>
             <Link to="/contact">Liên hệ</Link>
             <Link to="/shop">Tủ sách nổi bật</Link>
@@ -435,17 +435,17 @@ export default function Layout({ children }) {
             </div>
             <div className="footer-contact-item">
               <Phone size={15} />
-              <span>0877885659</span>
+              <a href="tel:0877885659">0877885659</a>
             </div>
             <div className="footer-contact-item">
               <Mail size={15} />
-              <span>linhanhoang6@gmail.com</span>
+              <a href="mailto:linhanhoang6@gmail.com">linhanhoang6@gmail.com</a>
             </div>
           </div>
         </div>
 
         <div className="container footer-bottom">
-          <span>© 2026 Thu Dong Bookstore</span>
+          <span>© 2026 ThuDong Bookstore</span>
           <span>Visa · Mastercard · COD</span>
         </div>
       </footer>

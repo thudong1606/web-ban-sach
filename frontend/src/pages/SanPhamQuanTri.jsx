@@ -148,11 +148,12 @@ export default function AdminProducts() {
 
       <div className="container admin-products-stack">
         {formOpen && (
-          <section className="admin-product-form compact">
+          <div className="admin-modal-backdrop admin-form-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}>
+          <section className="admin-modal admin-modal-wide admin-product-form compact" role="dialog" aria-modal="true" aria-labelledby="admin-product-form-title">
             <div className="admin-form-head">
-              <h3>{editing ? `Cập nhật: ${form.name}` : 'Thêm sản phẩm mới'}</h3>
-              <button type="button" className="admin-collapse-btn" onClick={closeForm}>
-                <X size={15} /> Thu gọn
+              <div><span className="admin-eyebrow">QUẢN LÝ KHO SÁCH</span><h3 id="admin-product-form-title">{editing ? `Cập nhật: ${form.name}` : 'Thêm sản phẩm mới'}</h3></div>
+              <button type="button" className="admin-modal-close" aria-label="Đóng biểu mẫu" onClick={closeForm}>
+                <X size={18} />
               </button>
             </div>
 
@@ -306,6 +307,7 @@ export default function AdminProducts() {
               </div>
             </form>
           </section>
+          </div>
         )}
 
         <section className="admin-product-list">
@@ -338,6 +340,7 @@ export default function AdminProducts() {
                   <th>SKU</th>
                   <th>Giá</th>
                   <th>Tồn kho</th>
+                  <th>Đã bán</th>
                   <th>Trạng thái</th>
                   <th></th>
                 </tr>
@@ -366,6 +369,7 @@ export default function AdminProducts() {
                         {product.stock}
                       </span>
                     </td>
+                    <td><strong className="admin-sold-cell">{Number(product.sold_count || 0)}</strong></td>
                     <td>
                       <span className={product.is_active ? 'status-active' : 'status-inactive'}>
                         {product.is_active ? 'Đang bán' : 'Ngừng bán'}

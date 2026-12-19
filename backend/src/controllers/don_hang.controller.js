@@ -86,8 +86,12 @@ async function detail(req, res, next) {
   try {
     const [rows] = await Order.findAccessible(req.params.id, req.user.id, req.user.role);
     if (!rows.length) return res.status(404).json({ message: 'Không tìm thấy đơn hàng.' });
-    const [[items], [history]] = await Promise.all([Order.findItems(req.params.id), Order.findHistory(req.params.id)]);
-    res.json({ ...rows[0], items, history });
+    const [[items], [history], [reviews]] = await Promise.all([
+      Order.findItems(req.params.id),
+      Order.findHistory(req.params.id),
+      db.execute('SELECT r.id,r.product_id,r.rating,r.comment,r.created_at FROM reviews r WHERE r.order_id=? ORDER BY r.created_at LIMIT 1', [req.params.id])
+    ]);
+    res.json({ ...rows[0], items, history, review: reviews[0] || null });
   } catch (error) { next(error); }
 }
 

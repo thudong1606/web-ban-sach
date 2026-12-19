@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { CheckCircle2, EyeOff, Flag, MessageSquareReply, RotateCcw } from 'lucide-react';
 import { useStore } from '../context/NguCanhCuaHang';
 import { adminGet, adminPut, formatDateTime } from '../utils/apiQuanTri';
@@ -108,7 +108,7 @@ export default function AdminReviews() {
             <h3>Phản hồi đánh giá của {replyTarget.user_name}</h3>
             <p className="admin-muted">"{replyTarget.comment}"</p>
             <label>Nội dung phản hồi
-              <textarea rows={4} required value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Cảm ơn bạn đã ủng hộ Pinkly Book Store..." />
+              <textarea rows={4} required value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Cảm ơn bạn đã ủng hộ ThuDong Bookstore..." />
             </label>
             <div className="admin-modal-actions">
               <button type="button" onClick={() => setReplyTarget(null)}>Hủy</button>
